@@ -77,5 +77,7 @@
 
     "message.magitinkerer.mana_durum_mender.unsupported": "%sは修繕できない！",
     "message.magitinkerer.signum_thread.denied_dimension": "このディメンションでは使用できない！",
-    "message.magitinkerer.spatial_distortion_mirror.different_dimension": "リスポーン地点と同じディメンションでないと使用できない！"
+    "message.magitinkerer.spatial_distortion_mirror.different_dimension": "リスポーン地点と同じディメンションでないと使用できない！",
+
+    "subtitles.magitinkerer.wrench_rotate": "レンチがカチッと鳴る"
 }

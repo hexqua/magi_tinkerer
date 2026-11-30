@@ -51,6 +51,7 @@ public final class DataGenerators {
         generator.addProvider(event.includeClient(), new ToolMaterialSpriteSourceProvider(output, event.getLookupProvider(),
                 event.getExistingFileHelper()));
         generator.addProvider(event.includeClient(), new MaterialModelProvider(output, event.getExistingFileHelper()));
+        generator.addProvider(event.includeClient(), new MagiTinkererSoundDefinitions(output, event.getExistingFileHelper()));
     }
 
     private static final class MachineBlockTags extends BlockTagsProvider {

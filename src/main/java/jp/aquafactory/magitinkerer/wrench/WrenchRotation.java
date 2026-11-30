@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.AbstractFurnaceBlock;
 import net.minecraft.world.level.block.Block;
@@ -14,6 +15,7 @@ import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.neoforge.common.util.BlockSnapshot;
 import net.neoforged.neoforge.event.EventHooks;
@@ -98,7 +100,33 @@ final class WrenchRotation {
             level.markAndNotifyBlock(pos, level.getChunkAt(pos), part.state(), rotated.get(i), Block.UPDATE_ALL, 512);
             refreshCapabilities(level, part);
         }
+        showRotation(level, parts, face, kind);
         return true;
+    }
+
+    private static void showRotation(ServerLevel level, List<WrenchStructure> parts, Direction face, Kind kind) {
+        WrenchStructure root = parts.getFirst();
+        Direction start = switch (kind) {
+            case HORIZONTAL -> root.state().getValue(BlockStateProperties.HORIZONTAL_FACING);
+            case DIRECTIONAL -> root.state().getValue(BlockStateProperties.FACING);
+            case AXIS -> Direction.fromAxisAndDirection(root.state().getValue(BlockStateProperties.AXIS),
+                    Direction.AxisDirection.POSITIVE);
+        };
+        boolean halfTurn = kind == Kind.DIRECTIONAL && start.getAxis() == face.getAxis();
+        Direction axis = face;
+        if (kind == Kind.HORIZONTAL) {
+            axis = face == Direction.DOWN ? Direction.DOWN : Direction.UP;
+        } else if (halfTurn) {
+            // 反転には回転軸が一意に決まらないため、演出には向きと直交する軸を使う。
+            axis = face.getAxis().isVertical() ? Direction.EAST : Direction.UP;
+        }
+        Direction quarter = Kind.rotateAroundFace(start, axis);
+        var effect = new WrenchNetwork.RotationEffect(level.dimension().location(), root.pos(), parts.size(),
+                start, quarter, halfTurn);
+        Vec3 center = effect.center();
+        level.playSound(null, center.x, center.y, center.z, WrenchContent.WRENCH_ROTATE.get(),
+                SoundSource.BLOCKS, 0.6F, 1.0F);
+        WrenchNetwork.sendRotation(level, effect);
     }
 
     private static boolean setSilently(ServerLevel level, BlockPos pos, BlockState state) {

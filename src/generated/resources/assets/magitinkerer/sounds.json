@@ -1,0 +1,11 @@
+{
+  "wrench_rotate": {
+    "sounds": [
+      {
+        "type": "event",
+        "name": "magitech:crystal_hit"
+      }
+    ],
+    "subtitle": "subtitles.magitinkerer.wrench_rotate"
+  }
+}
