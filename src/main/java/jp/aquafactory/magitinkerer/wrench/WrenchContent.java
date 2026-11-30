@@ -14,6 +14,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class WrenchContent {
+    public static final int LINK_SYNC_RADIUS = 32;
+    public static final int MAX_SYNCED_LINKS = 64;
+
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MagiTinkerer.MOD_ID);
     private static final DeferredRegister<SoundEvent> SOUNDS =
             DeferredRegister.create(Registries.SOUND_EVENT, MagiTinkerer.MOD_ID);

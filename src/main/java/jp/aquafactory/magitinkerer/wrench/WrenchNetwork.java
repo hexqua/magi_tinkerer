@@ -19,9 +19,6 @@ import org.jetbrains.annotations.NotNull;
 import java.util.List;
 
 final class WrenchNetwork {
-    // TODO: 表示本数を実機の負荷計測後に調整する。
-    static final int MAX_SOLID_LINKS = 64;
-
     private WrenchNetwork() {
     }
 
@@ -67,7 +64,7 @@ final class WrenchNetwork {
                 MagiTinkerer.MOD_ID, "wrench_links"));
         static final StreamCodec<RegistryFriendlyByteBuf, Links> CODEC = StreamCodec.composite(
                 ResourceLocation.STREAM_CODEC, Links::dimension,
-                WrenchLink.CODEC.apply(ByteBufCodecs.list(MAX_SOLID_LINKS)), Links::links,
+                WrenchLink.CODEC.apply(ByteBufCodecs.list(WrenchContent.MAX_SYNCED_LINKS)), Links::links,
                 Links::new);
 
         @Override

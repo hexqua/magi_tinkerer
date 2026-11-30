@@ -18,8 +18,6 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 public final class WrenchLinkIndex {
-    // TODO: 表示距離を実機の負荷計測後に調整する。
-    private static final int RADIUS = 32;
     private Set<NetworkSnapshot> indexed = Set.of();
     private final Map<Long, Set<WrenchLink>> links = new HashMap<>();
 
@@ -52,19 +50,20 @@ public final class WrenchLinkIndex {
     }
 
     public List<WrenchLink> near(BlockPos center, Predicate<BlockPos> visibleWaypoint) {
+        int radius = WrenchContent.LINK_SYNC_RADIUS;
         Set<WrenchLink> nearby = new HashSet<>();
-        for (int x = (center.getX() - RADIUS) >> 4; x <= (center.getX() + RADIUS) >> 4; x++) {
-            for (int z = (center.getZ() - RADIUS) >> 4; z <= (center.getZ() + RADIUS) >> 4; z++) {
+        for (int x = (center.getX() - radius) >> 4; x <= (center.getX() + radius) >> 4; x++) {
+            for (int z = (center.getZ() - radius) >> 4; z <= (center.getZ() + radius) >> 4; z++) {
                 nearby.addAll(links.getOrDefault(ChunkPos.asLong(x, z), Set.of()));
             }
         }
-        return nearby.stream().filter(link -> center.distSqr(link.first()) <= RADIUS * RADIUS
-                        && center.distSqr(link.second()) <= RADIUS * RADIUS)
+        return nearby.stream().filter(link -> center.distSqr(link.first()) <= radius * radius
+                        && center.distSqr(link.second()) <= radius * radius)
                 .sorted(Comparator.comparingDouble((WrenchLink link) ->
                                 Math.min(center.distSqr(link.first()), center.distSqr(link.second())))
                         .thenComparingLong(link -> link.first().asLong())
                         .thenComparingLong(link -> link.second().asLong()))
                 .filter(link -> visibleWaypoint.test(link.first()) && visibleWaypoint.test(link.second()))
-                .limit(WrenchNetwork.MAX_SOLID_LINKS).toList();
+                .limit(WrenchContent.MAX_SYNCED_LINKS).toList();
     }
 }
