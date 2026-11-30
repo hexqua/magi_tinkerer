@@ -13,6 +13,7 @@ import jp.aquafactory.magitinkerer.material.MaterialContent;
 import jp.aquafactory.magitinkerer.material.ToolMaterials;
 import jp.aquafactory.magitinkerer.material.client.ConnectedGlassClientRegistration;
 import jp.aquafactory.magitinkerer.material.client.ToolMaterialCreativeTabs;
+import jp.aquafactory.magitinkerer.wrench.WrenchContent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -30,6 +31,7 @@ public final class MagiTinkerer {
         ToolMaterials.register(modBus);
         MenderContent.register(modBus);
         TravelItemContent.register(modBus, container);
+        WrenchContent.register(modBus);
         modBus.addListener(DataGenerators::gatherData);
         if (dist == Dist.CLIENT) {
             TravelItemClient.register(modBus);

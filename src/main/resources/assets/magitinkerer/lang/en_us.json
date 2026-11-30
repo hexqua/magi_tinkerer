@@ -71,9 +71,9 @@
     "tooltip.item.magitinkerer.signum_thread": "What blasphemy, to recreate a goddess's miracle with engineering and magic.",
     "tooltip.item.magitinkerer.spatial_distortion_mirror": "A portal this small ought to be usable like a spell.",
     "tooltip.item.magitinkerer.dimension_distortion_mirror": "Across space and between dimensions, for the one I love.",
-    "tooltip.item.magitinkerer.magi_wrench": "(todo:翻訳)今日も一日、ご安全に！",
+    "tooltip.item.magitinkerer.magi_wrench": "Stay safe out there!",
 
-    "tooltip.hint.item.magitinkerer.magi_wrench": "(todo:翻訳)マナに関連する装置に使うと回転、スニークしながら使うと撤去して即座に回収できる。",
+    "tooltip.hint.item.magitinkerer.magi_wrench": "Use to rotate supported devices. Sneak-use to dismantle and collect supported machines instantly.",
 
     "message.magitinkerer.mana_durum_mender.unsupported": "Cannot mend %s!",
     "message.magitinkerer.signum_thread.denied_dimension": "Cannot be used in this dimension!",

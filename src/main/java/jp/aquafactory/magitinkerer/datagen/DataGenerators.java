@@ -4,6 +4,7 @@ import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.machine.MenderContent;
 import jp.aquafactory.magitinkerer.material.MaterialContent;
 import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.wrench.WrenchContent;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -21,6 +22,7 @@ import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.stln.magitech.content.block.BlockInit;
 import net.stln.magitech.content.recipe.ToolMaterialRecipe;
 import net.stln.magitech.feature.tool.material.ToolMaterial;
 import org.jetbrains.annotations.NotNull;
@@ -59,6 +61,24 @@ public final class DataGenerators {
         protected void addTags(@NotNull HolderLookup.Provider registries) {
             tag(BlockTags.MINEABLE_WITH_AXE).add(MenderContent.MENDER.get());
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MenderContent.MENDER.get());
+            tag(WrenchContent.WRENCH_PICKUP).add(
+                    BlockInit.ZARDIUS_CRUCIBLE.get(), BlockInit.INFUSION_ALTAR.get(),
+                    BlockInit.PEDESTAL_PYLON.get(), BlockInit.MANA_NODE.get(),
+                    BlockInit.MANA_RELAY.get(), BlockInit.MANA_VESSEL.get(),
+                    BlockInit.MANA_STRANDER.get(), BlockInit.MANA_RECEIVER.get(),
+                    BlockInit.MANA_COLLECTOR.get(), BlockInit.INFUSER.get(),
+                    BlockInit.CRUSHER.get(), BlockInit.COMPRESSOR.get(),
+                    BlockInit.CHILLER.get(), BlockInit.HEAT_BURNER.get(),
+                    BlockInit.ENVIROMETER.get(), BlockInit.THERMAL_MANA_FURNACE.get(),
+                    BlockInit.ITEM_COLLECTOR.get(), BlockInit.MANA_JUNCTION.get(),
+                    BlockInit.ENTANGLER.get(), BlockInit.DETANGLER.get(),
+                    BlockInit.MANA_PUMP.get(), BlockInit.ENHANCED_MANA_NODE.get(),
+                    BlockInit.ENHANCED_MANA_RELAY.get(), BlockInit.ENHANCED_MANA_VESSEL.get(),
+                    BlockInit.TRAP_HATCH.get(), BlockInit.CREATIVE_MANA_SOURCE.get(),
+                    BlockInit.CREATIVE_MANA_SINK.get(), BlockInit.TOOL_HANGER.get(),
+                    BlockInit.ENGINEERING_WORKBENCH.get(), BlockInit.ASSEMBLY_WORKBENCH.get(),
+                    BlockInit.REPAIRING_WORKBENCH.get(), BlockInit.UPGRADE_WORKBENCH.get(),
+                    MenderContent.MENDER.get());
         }
     }
 
