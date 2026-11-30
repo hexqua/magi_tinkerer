@@ -4,7 +4,7 @@ import jp.aquafactory.magitinkerer.compat.bettercombat.combat.SupportedWeapons;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.AttackContext;
 import jp.aquafactory.magitinkerer.compat.bettercombat.network.AttackEffects;
 import jp.aquafactory.magitinkerer.compat.bettercombat.network.AttackRequest;
-import jp.aquafactory.magitinkerer.compat.bettercombat.network.AttackRejected;
+import jp.aquafactory.magitinkerer.compat.bettercombat.network.AttackComboSync;
 import net.bettercombat.api.MinecraftClient_BetterCombat;
 import net.bettercombat.api.client.BetterCombatClientEvents;
 import net.bettercombat.logic.PlayerAttackProperties;
@@ -18,21 +18,35 @@ import net.stln.magitech.content.item.tool.toolitem.SynthesisedToolItem;
 public final class ClientCombat {
     // 接続し直しても連番を戻さず、古い応答を新しい攻撃へ適用しない。
     private static long sequence;
+    private static AttackRequest pendingComboSync;
 
     private ClientCombat() {}
 
-    public static void rejected(AttackRejected rejected) {
-        var player = Minecraft.getInstance().player;
-        if (player == null || rejected.sequence() != sequence) return;
-        ((MinecraftClient_BetterCombat) Minecraft.getInstance()).cancelUpswing();
-        ((PlayerAttackProperties) player).setComboCount(rejected.nextCombo());
+    public static void syncCombo(AttackComboSync sync) {
+        var request = pendingComboSync;
+        if (request == null || sync.sequence() != request.sequence()) return;
+        pendingComboSync = null;
+        var minecraft = Minecraft.getInstance();
+        var player = minecraft.player;
+        if (player == null || player.getInventory().selected != request.slot()) return;
+
+        var combat = (MinecraftClient_BetterCombat) minecraft;
+        if (sync.rejected()) {
+            combat.cancelUpswing();
+        } else if (combat.getUpswingTicks() > 0 || combat.getComboCount() != request.combo() + 1) {
+            // すでに始まった予備動作は、その攻撃へのサーバー応答で同期する。
+            return;
+        }
+        ((PlayerAttackProperties) player).setComboCount(sync.nextCombo());
     }
 
     public static void setup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> BetterCombatClientEvents.ATTACK_HIT.register((player, hand, targets, cursor) -> {
+            pendingComboSync = null;
             if (SupportedWeapons.contains(hand.itemStack())) {
                 int combo = ((MinecraftClient_BetterCombat) Minecraft.getInstance()).getComboCount();
-                PacketDistributor.sendToServer(new AttackRequest(++sequence, combo, player.getInventory().selected));
+                pendingComboSync = new AttackRequest(++sequence, combo, player.getInventory().selected);
+                PacketDistributor.sendToServer(pendingComboSync);
             }
         }));
     }
