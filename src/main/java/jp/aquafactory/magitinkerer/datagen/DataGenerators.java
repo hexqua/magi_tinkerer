@@ -17,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
@@ -39,7 +40,8 @@ public final class DataGenerators {
         var generator = event.getGenerator();
         var output = generator.getPackOutput();
         generator.addProvider(event.includeServer(), new MagiTinkererRecipes(output, event.getLookupProvider()));
-        generator.addProvider(event.includeServer(), new MaterialTags(output, event.getLookupProvider(), event.getExistingFileHelper()));
+        generator.addProvider(event.includeServer(), new MagiTinkererItemTags(output, event.getLookupProvider(),
+                event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new MachineBlockTags(output, event.getLookupProvider(),
                 event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(),
@@ -115,15 +117,16 @@ public final class DataGenerators {
         }
     }
 
-    private static final class MaterialTags extends TagsProvider<Item> {
-        private MaterialTags(PackOutput output, CompletableFuture<HolderLookup.Provider> registries,
-                             ExistingFileHelper existingFiles) {
+    private static final class MagiTinkererItemTags extends TagsProvider<Item> {
+        private MagiTinkererItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> registries,
+                                     ExistingFileHelper existingFiles) {
             super(output, Registries.ITEM, registries, MagiTinkerer.MOD_ID, existingFiles);
         }
 
         @Override
         protected void addTags(@NotNull HolderLookup.Provider registries) {
             tag(ToolMaterials.SOULSTAINED_STEEL_INGOTS).addOptional(ToolMaterials.SOULSTAINED_STEEL_INGOT);
+            tag(Tags.Items.TOOLS_WRENCH).add(WrenchContent.WRENCH.getKey());
         }
     }
 }

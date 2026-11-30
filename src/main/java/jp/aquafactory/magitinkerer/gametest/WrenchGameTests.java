@@ -1,6 +1,7 @@
 package jp.aquafactory.magitinkerer.gametest;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.datafixers.util.Pair;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.machine.ManaDurumMenderBlockEntity;
 import jp.aquafactory.magitinkerer.machine.MenderContent;
@@ -10,6 +11,7 @@ import jp.aquafactory.magitinkerer.wrench.WrenchLink;
 import jp.aquafactory.magitinkerer.wrench.WrenchLinkIndex;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -26,7 +28,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.common.util.TriState;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -38,11 +43,14 @@ import net.stln.magitech.core.api.mana.flow.network.ConnectionMode;
 import net.stln.magitech.core.api.mana.flow.network.NetworkSnapshot;
 import net.stln.magitech.core.api.mana.flow.network.NetworkTree;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 @GameTestHolder(MagiTinkerer.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -69,6 +77,72 @@ public final class WrenchGameTests {
         use(helper, player, MACHINE, Direction.UP);
         helper.assertTrue(helper.getBlockState(MACHINE).getValue(BlockStateProperties.FACING) == Direction.WEST,
                 "Clicking a perpendicular face should rotate a directional block by 90 degrees");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/combat_geometry")
+    public static void commonWrenchTagOnlyEnablesMagitechRotation(GameTestHelper helper) {
+        ServerPlayer player = player(helper);
+        var wrenchTag = Tags.Items.TOOLS_WRENCH;
+        helper.assertTrue(player.getMainHandItem().is(wrenchTag), "The Magi Wrench must join the common wrench tag");
+
+        var block = BlockInit.CHILLER.get();
+        var north = block.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+        helper.setBlock(MACHINE.above(), Blocks.AIR);
+        helper.setBlock(MACHINE, north);
+        block.setPlacedBy(helper.getLevel(), helper.absolutePos(MACHINE), north, player, ItemStack.EMPTY);
+        var upper = helper.getBlockState(MACHINE.above());
+
+        var tool = new ItemStack(Items.STICK);
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        helper.assertTrue(!tool.is(wrenchTag), "The fixture must start outside the common wrench tag");
+        use(helper, player, MACHINE.above(), Direction.EAST);
+        helper.assertTrue(helper.getBlockState(MACHINE.above()) == upper, "An untagged tool must not rotate the machine");
+
+        var items = BuiltInRegistries.ITEM;
+        var originalTags = items.getTags().collect(Collectors.toMap(Pair::getFirst, pair -> pair.getSecond().stream().toList()));
+        var testTags = new HashMap<>(originalTags);
+        var wrenches = new ArrayList<>(originalTags.get(wrenchTag));
+        wrenches.add(tool.getItemHolder());
+        testTags.put(wrenchTag, wrenches);
+        try {
+            items.bindTags(testTags);
+            helper.assertTrue(tool.is(wrenchTag) && !WrenchContent.isHeld(player),
+                    "A tagged tool must not enable Magi Wrench connection visualization");
+            player.setShiftKeyDown(true);
+            use(helper, player, MACHINE.above(), Direction.EAST);
+            player.setShiftKeyDown(false);
+            helper.assertTrue(helper.getBlockState(MACHINE.above()) == upper,
+                    "Sneak-use with a tagged tool must leave the machine in place");
+
+            Consumer<PlayerInteractEvent.RightClickBlock> protection = event -> {
+                if (event.getEntity() == player) {
+                    event.setUseItem(TriState.FALSE);
+                }
+            };
+            NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, protection);
+            try {
+                use(helper, player, MACHINE.above(), Direction.EAST);
+                helper.assertTrue(helper.getBlockState(MACHINE.above()) == upper,
+                        "Denying item use must prevent tagged wrench rotation");
+            } finally {
+                NeoForge.EVENT_BUS.unregister(protection);
+            }
+
+            helper.assertTrue(use(helper, player, MACHINE.above(), Direction.EAST).consumesAction(),
+                    "A tagged tool should rotate the Magitech machine");
+            helper.assertTrue(helper.getBlockState(MACHINE).getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.EAST
+                            && helper.getBlockState(MACHINE.above()).getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.EAST,
+                    "A tagged tool should rotate both halves");
+
+            var vanilla = Blocks.OBSERVER.defaultBlockState().setValue(BlockStateProperties.FACING, Direction.NORTH);
+            helper.setBlock(MACHINE.east(), vanilla);
+            use(helper, player, MACHINE.east(), Direction.UP);
+            helper.assertTrue(helper.getBlockState(MACHINE.east()) == vanilla,
+                    "A tagged tool must not rotate vanilla blocks");
+        } finally {
+            items.bindTags(originalTags);
+        }
         helper.succeed();
     }
 
