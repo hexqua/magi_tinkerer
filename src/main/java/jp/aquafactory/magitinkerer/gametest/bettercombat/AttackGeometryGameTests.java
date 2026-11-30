@@ -112,9 +112,10 @@ public final class AttackGeometryGameTests {
                 "Wide off-axis attack failed: accepted=" + result.isPresent()
                         + ", health=" + target.getHealth() + ", reach=" + player.entityInteractionRange()
                         + ", modifiers=" + weapon.getAttributeModifiers());
-        helper.assertTrue(result.orElseThrow().targets().length == 1 && weapon.getDamageValue() == 1,
+        var effects = result.orElseThrow().effects();
+        helper.assertTrue(effects.targets().length == 1 && weapon.getDamageValue() == 1,
                 "Wide capture duplicated hit or durability effects");
-        var visual = result.orElseThrow().visual().orElseThrow();
+        var visual = effects.visual().orElseThrow();
         helper.assertTrue(visual.center().distanceTo(expectedBox.center()) < EPSILON
                         && visual.forward().distanceTo(expectedBox.forward()) < EPSILON
                         && Math.abs(visual.halfDepth() - expectedBox.halfDepth()) < EPSILON,

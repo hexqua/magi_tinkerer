@@ -8,6 +8,7 @@ import jp.aquafactory.magitinkerer.compat.bettercombat.combat.CombatServer;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.HandScope;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.SupportedWeapons;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.SlashVisual;
+import jp.aquafactory.magitinkerer.compat.bettercombat.network.AttackComboSync;
 import jp.aquafactory.magitinkerer.compat.bettercombat.network.AttackRequest;
 import jp.aquafactory.magitinkerer.compat.bettercombat.network.AttackEffects;
 import net.bettercombat.BetterCombatMod;
@@ -89,11 +90,11 @@ public final class WeaponCombatGameTests {
             close(helper, 200 - target.getHealth(), expected, "Physical and elemental damage; player="
                     + player.position() + ", target=" + target.position() + ", center="
                     + CombatHelper.getAttackTargetPosition(player, player.entityInteractionRange(), 1, 0)
-                    + ", reach=" + player.entityInteractionRange() + ", hits=" + result.orElseThrow().targets().length);
+                     + ", reach=" + player.entityInteractionRange() + ", hits=" + result.orElseThrow().effects().targets().length);
             helper.assertTrue(weapon.getDamageValue() == 1, "Durability was not consumed once");
             helper.assertTrue(ComponentHelper.getProgression(weapon) == progression + 1,
                     "Progression was not advanced once");
-            helper.assertTrue(result.orElseThrow().targets().length == 1, "Incorrect visual hit targets");
+            helper.assertTrue(result.orElseThrow().effects().targets().length == 1, "Incorrect visual hit targets");
             helper.assertTrue(AttackContext.current(player) == null, "Attack context leaked");
             target.discard();
         }
@@ -127,6 +128,8 @@ public final class WeaponCombatGameTests {
                 "Duplicate sequence was accepted");
         helper.assertTrue(CombatServer.attack(player, new AttackRequest(2, 1, 0)).isEmpty(),
                 "Attack interval was bypassed");
+        helper.assertTrue(CombatServer.attack(player, new AttackRequest(3, 5, 0)).isEmpty(),
+                "Combo fallback bypassed the attack interval");
         helper.assertTrue(target.getHealth() == health && weapon.getDamageValue() == 1,
                 "Rejected request changed combat state");
         helper.succeed();
@@ -197,7 +200,7 @@ public final class WeaponCombatGameTests {
         Cow target = target(helper, 2.5F, 3);
         ticker(player, 100);
         for (AttackRequest request : List.of(new AttackRequest(0, 0, 0), new AttackRequest(1, -1, 0),
-                new AttackRequest(1, 2, 0), new AttackRequest(1, 0, 1))) {
+                new AttackRequest(1, 0, 1))) {
             helper.assertTrue(CombatServer.attack(player, request).isEmpty(), "Invalid request accepted: " + request);
         }
         weapon.set(ComponentInit.BROKEN_COMPONENT, true);
@@ -244,7 +247,7 @@ public final class WeaponCombatGameTests {
         helper.assertTrue(result.isPresent(), "Swing without Better Combat targets was rejected");
         helper.assertTrue(target.getHealth() == 200 && weapon.getDamageValue() == 0,
                 "Wall did not block Magitech damage");
-        helper.assertTrue(result.orElseThrow().targets().length == 0, "Empty swing reported a hit");
+        helper.assertTrue(result.orElseThrow().effects().targets().length == 0, "Empty swing reported a hit");
         helper.succeed();
     }
 
@@ -305,7 +308,17 @@ public final class WeaponCombatGameTests {
                     "Mixed offhand did not attack");
             helper.assertTrue(player.getMainHandItem() == main && player.getOffhandItem() == off,
                     "Mixed inventory was not restored");
-            helper.succeed();
+            helper.runAfterDelay(12, () -> {
+                target.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 3)));
+                target.setHealth(200);
+                target.invulnerableTime = 0;
+                var result = CombatServer.attack(player, new AttackRequest(2, 5, 0)).orElseThrow();
+                helper.assertTrue(result.combo() == 1 && result.effects().offHand(),
+                        "Wrong combo did not restart on the same offhand");
+                helper.assertTrue(target.getHealth() < 200 && off.getDamageValue() == 2,
+                        "Offhand fallback did not attack exactly once");
+                helper.succeed();
+            });
         });
     }
 
@@ -345,6 +358,10 @@ public final class WeaponCombatGameTests {
             AttackRequest request = new AttackRequest(17, 2, 3);
             AttackRequest.CODEC.encode(buffer, request);
             helper.assertTrue(request.equals(AttackRequest.CODEC.decode(buffer)), "Attack request codec lost data");
+            for (var sync : List.of(new AttackComboSync(17, 1, false), new AttackComboSync(18, 0, true))) {
+                AttackComboSync.CODEC.encode(buffer, sync);
+                helper.assertTrue(sync.equals(AttackComboSync.CODEC.decode(buffer)), "Combo sync codec lost data");
+            }
             var effects = new AttackEffects(player.getId(),
                     true, restored, new int[]{1, 2}, Optional.of(new SlashVisual(
                     new Vec3(10, 20, 30), new Vec3(1, 0, 0), new Vec3(0, 1, 0), new Vec3(0, 0, 1),
@@ -391,7 +408,7 @@ public final class WeaponCombatGameTests {
         ticker(player, 100);
         var result = CombatServer.attack(player, new AttackRequest(1, 0, 0));
         helper.assertTrue(result.isPresent() && target.getHealth() < 200, "Breaking hit was lost");
-        ItemStack visualWeapon = result.orElseThrow().weapon();
+        ItemStack visualWeapon = result.orElseThrow().effects().weapon();
         helper.assertTrue(ComponentHelper.isBroken(weapon) && ComponentHelper.isBroken(visualWeapon)
                 && SupportedWeapons.hasParts(visualWeapon),
                 "Breaking hit lost its visual weapon");
@@ -422,22 +439,43 @@ public final class WeaponCombatGameTests {
     }
 
 
-    @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor", timeoutTicks = 80)
-    public static void comboResetsFromUpswingStartRatherThanHit(GameTestHelper helper) {
+    @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor", timeoutTicks = 240)
+    public static void scytheComboContinuesAcrossExpiryAndRestartsAfterExpiry(GameTestHelper helper) {
         FakePlayer player = player(helper);
-        equip(player, tool(player, ToolTypeInit.DAGGER, MaterialInit.SAMPLE), ItemStack.EMPTY);
+        ItemStack scythe = tool(player, ToolTypeInit.SCYTHE, MaterialInit.SAMPLE);
+        equip(player, scythe, ItemStack.EMPTY);
+        Cow target = target(helper, 2.5F, 3);
+        var speed = Objects.requireNonNull(player.getAttribute(Attributes.ATTACK_SPEED));
+        speed.setBaseValue(speed.getBaseValue() + 0.6 - speed.getValue());
+        close(helper, speed.getValue(), 0.6, "Scythe attack speed");
         ticker(player, 100);
         AttackHand hand = Objects.requireNonNull(PlayerAttackHelper.getCurrentAttack(player, 0));
         float cooldown = PlayerAttackHelper.getAttackCooldownTicksCapped(player);
         int upswing = Math.max(1, Math.round(cooldown * (float) hand.upswingRate()));
-        int delay = Math.round(cooldown * BetterCombatMod.config.combo_reset_rate) - upswing + 1;
+        int resetAfter = Math.round(cooldown * BetterCombatMod.config.combo_reset_rate);
         helper.assertTrue(CombatServer.attack(player, new AttackRequest(1, 0, 0)).isPresent(),
-                "Initial empty swing rejected");
-        helper.runAfterDelay(delay, () -> {
-            helper.assertTrue(CombatServer.nextCombo(player) == 0, "Server did not reset combo at the client boundary");
-            helper.assertTrue(CombatServer.attack(player, new AttackRequest(2, 0, 0)).isPresent(),
-                    "Valid combo restart rejected");
-            helper.succeed();
+                "Initial scythe swing rejected");
+        helper.runAfterDelay(resetAfter - upswing + 3, () -> {
+            helper.assertTrue(CombatServer.nextCombo(player) == 0, "Combo should have expired by the time of receipt");
+            target.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 3)));
+            target.setHealth(200);
+            target.invulnerableTime = 0;
+            var continuation = CombatServer.attack(player, new AttackRequest(2, 1, 0)).orElseThrow();
+            helper.assertTrue(continuation.combo() == 1 && target.getHealth() < 200 && scythe.getDamageValue() == 2,
+                    "Swing starting before expiry did not hit as a continuation");
+
+            helper.runAfterDelay(resetAfter + 3, () -> {
+                target.moveTo(helper.absoluteVec(new Vec3(2.5, 1, 3)));
+                target.setHealth(200);
+                target.invulnerableTime = 0;
+                var restart = CombatServer.attack(player, new AttackRequest(3, 2, 0)).orElseThrow();
+                helper.assertTrue(restart.combo() == 0 && CombatServer.nextCombo(player) == 1,
+                        "Expired combo did not restart on the first attack");
+                helper.assertTrue(target.getHealth() < 200 && scythe.getDamageValue() == 3
+                                && restart.effects().visual().isPresent(),
+                        "Restarted swing did not hit and produce visuals");
+                helper.succeed();
+            });
         });
     }
 
