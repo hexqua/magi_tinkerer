@@ -1,6 +1,7 @@
 package jp.aquafactory.magitinkerer.datagen;
 
-import jp.aquafactory.magitinkerer.material.MaterialContent;
+import jp.aquafactory.magitinkerer.registry.BlockRegistry;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
@@ -18,7 +19,7 @@ final class ZardiusCrucibleRecipes {
 
     static void buildRecipes(RecipeOutput output) {
         output.accept(
-                MaterialContent.DURUSIUM_INGOT.getId().withPrefix("zardius_crucible/"),
+                ItemRegistry.DURUSIUM_INGOT.getId().withPrefix("zardius_crucible/"),
                 new ZardiusCrucibleRecipe(
                         "",
                         List.of(
@@ -29,14 +30,14 @@ final class ZardiusCrucibleRecipes {
                         ),
                         SizedFluidIngredient.of(FluidInit.MANA_POTION.get(), 250),
                         40_000,
-                        Optional.of(MaterialContent.DURUSIUM_INGOT.toStack(2)),
+                        Optional.of(ItemRegistry.DURUSIUM_INGOT.toStack(2)),
                         Optional.empty()
                 ),
                 null
         );
 
         output.accept(
-                MaterialContent.MANEUVERING_COATED_GLASS.getId().withPrefix("zardius_crucible/"),
+                BlockRegistry.MANEUVERING_COATED_GLASS.getId().withPrefix("zardius_crucible/"),
                 new ZardiusCrucibleRecipe(
                         "",
                         List.of(
@@ -46,14 +47,14 @@ final class ZardiusCrucibleRecipes {
                         ),
                         SizedFluidIngredient.of(FluidInit.MANA_POTION.get(), 250),
                         10_000,
-                        Optional.of(MaterialContent.MANEUVERING_COATED_GLASS.toStack(4)),
+                        Optional.of(BlockRegistry.MANEUVERING_COATED_GLASS.toStack(4)),
                         Optional.empty()
                 ),
                 null
         );
 
         output.accept(
-                MaterialContent.RESTRAINT_COATED_GLASS.getId().withPrefix("zardius_crucible/"),
+                BlockRegistry.RESTRAINT_COATED_GLASS.getId().withPrefix("zardius_crucible/"),
                 new ZardiusCrucibleRecipe(
                         "",
                         List.of(
@@ -63,7 +64,7 @@ final class ZardiusCrucibleRecipes {
                         ),
                         SizedFluidIngredient.of(FluidInit.MANA_POTION.get(), 250),
                         10_000,
-                        Optional.of(MaterialContent.RESTRAINT_COATED_GLASS.toStack(4)),
+                        Optional.of(BlockRegistry.RESTRAINT_COATED_GLASS.toStack(4)),
                         Optional.empty()
                 ),
                 null

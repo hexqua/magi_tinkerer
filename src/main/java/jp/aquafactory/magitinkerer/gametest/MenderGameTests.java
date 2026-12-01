@@ -1,10 +1,10 @@
 package jp.aquafactory.magitinkerer.gametest;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.machine.ManaDurumMenderBlockEntity;
-import jp.aquafactory.magitinkerer.machine.MenderContent;
-import jp.aquafactory.magitinkerer.wrench.WrenchContent;
-import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.block.mender.ManaDurumMenderBlockEntity;
+import jp.aquafactory.magitinkerer.registry.BlockRegistry;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
+import jp.aquafactory.magitinkerer.registry.ToolMaterialRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -141,7 +141,7 @@ public final class MenderGameTests {
         var saved = mender.saveWithoutMetadata(level.registryAccess());
         level.destroyBlock(helper.absolutePos(MENDER_POS), true);
         helper.assertItemEntityCountIs(broken.getItem(), MENDER_POS, 1, 1);
-        helper.assertItemEntityCountIs(MenderContent.MENDER_ITEM.get(), MENDER_POS, 1, 1);
+        helper.assertItemEntityCountIs(ItemRegistry.MENDER_ITEM.get(), MENDER_POS, 1, 1);
         var restored = placeMender(helper);
         helper.assertTrue(restored.getMana() == 0 && restored.isEmpty(), "A fresh block should be empty and uncharged");
         restored.loadWithComponents(saved, level.registryAccess());
@@ -164,7 +164,7 @@ public final class MenderGameTests {
     }
 
     private static ManaDurumMenderBlockEntity placeMender(GameTestHelper helper) {
-        helper.setBlock(MENDER_POS, MenderContent.MENDER.get());
+        helper.setBlock(MENDER_POS, BlockRegistry.MENDER.get());
         return helper.getBlockEntity(MENDER_POS);
     }
 
@@ -172,7 +172,7 @@ public final class MenderGameTests {
     public static void battleWrenchUsesTheStandardMenderRate(GameTestHelper helper) {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         var mender = placeMender(helper);
-        var wrench = new ItemStack(WrenchContent.BATTLE_WRENCH.get());
+        var wrench = new ItemStack(ItemRegistry.BATTLE_WRENCH.get());
         wrench.setDamageValue(7);
         var expected = wrench.copy();
         mender.setMana(25_000);
@@ -188,7 +188,7 @@ public final class MenderGameTests {
     private static ItemStack makeWand(GameTestHelper helper, int damage) {
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         var wand = SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), MaterialInit.DIAMOND.get(),
-                MaterialInit.IRON.get(), ToolMaterials.DURUSIUM.get(), MaterialInit.IRON.get());
+                MaterialInit.IRON.get(), ToolMaterialRegistry.DURUSIUM.get(), MaterialInit.IRON.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, wand);
         ((SynthesisedToolItem) wand.getItem()).reloadComponent(player, helper.getLevel(), wand);
         wand.setDamageValue(damage);

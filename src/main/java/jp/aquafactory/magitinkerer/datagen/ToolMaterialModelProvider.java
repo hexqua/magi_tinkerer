@@ -1,7 +1,6 @@
 package jp.aquafactory.magitinkerer.datagen;
 
 import com.google.gson.JsonObject;
-import jp.aquafactory.magitinkerer.material.ToolMaterialModels;
 import net.minecraft.data.CachedOutput;
 import net.minecraft.data.DataProvider;
 import net.minecraft.data.PackOutput;

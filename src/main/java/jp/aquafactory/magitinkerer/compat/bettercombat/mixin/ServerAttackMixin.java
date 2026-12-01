@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.CombatServer;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.SupportedWeapons;
-import jp.aquafactory.magitinkerer.wrench.BattleWrenchAttack;
+import jp.aquafactory.magitinkerer.item.wrench.BattleWrenchAttack;
 import net.bettercombat.api.AttackHand;
 import net.bettercombat.logic.PlayerAttackHelper;
 import net.bettercombat.network.Packets;

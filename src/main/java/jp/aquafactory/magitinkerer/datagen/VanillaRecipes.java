@@ -1,8 +1,7 @@
 package jp.aquafactory.magitinkerer.datagen;
 
-import jp.aquafactory.magitinkerer.machine.MenderContent;
-import jp.aquafactory.magitinkerer.material.MaterialContent;
-import jp.aquafactory.magitinkerer.wrench.WrenchContent;
+import jp.aquafactory.magitinkerer.registry.BlockRegistry;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.advancements.critereon.InventoryChangeTrigger;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -17,20 +16,20 @@ final class VanillaRecipes {
     }
 
     static void buildRecipes(RecipeOutput output) {
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, MenderContent.MENDER, 1)
+        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, BlockRegistry.MENDER, 1)
                 .pattern("GNG")
                 .pattern("DFD")
                 .pattern("IAI")
-                .define('D', MaterialContent.DURUSIUM_INGOT.get())
+                .define('D', ItemRegistry.DURUSIUM_INGOT.get())
                 .define('I', ItemInit.FLUXIUM_NUGGET.get())
                 .define('F', BlockInit.FLUXIUM_ENCLOSURE.get())
                 .define('A', BlockInit.ALCHECRYSITE.get())
                 .define('N', BlockInit.ENHANCED_MANA_NODE.get())
                 .define('G', BlockInit.MANA_INSULATING_GLASS.get())
-                .unlockedBy("has_durusium", InventoryChangeTrigger.TriggerInstance.hasItems(MaterialContent.DURUSIUM_INGOT.get()))
+                .unlockedBy("has_durusium", InventoryChangeTrigger.TriggerInstance.hasItems(ItemRegistry.DURUSIUM_INGOT.get()))
                 .save(output);
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, WrenchContent.WRENCH, 1)
+        ShapedRecipeBuilder.shaped(RecipeCategory.TOOLS, ItemRegistry.WRENCH, 1)
                 .pattern("F F")
                 .pattern(" I ")
                 .pattern(" F ")
@@ -39,10 +38,10 @@ final class VanillaRecipes {
                 .unlockedBy("has_fluxium", InventoryChangeTrigger.TriggerInstance.hasItems(ItemInit.FLUXIUM_INGOT.get()))
                 .save(output);
 
-        glassPane(output, MaterialContent.MANEUVERING_COATED_GLASS.get(),
-                MaterialContent.MANEUVERING_COATED_GLASS_PANE.get());
-        glassPane(output, MaterialContent.RESTRAINT_COATED_GLASS.get(),
-                MaterialContent.RESTRAINT_COATED_GLASS_PANE.get());
+        glassPane(output, BlockRegistry.MANEUVERING_COATED_GLASS.get(),
+                BlockRegistry.MANEUVERING_COATED_GLASS_PANE.get());
+        glassPane(output, BlockRegistry.RESTRAINT_COATED_GLASS.get(),
+                BlockRegistry.RESTRAINT_COATED_GLASS_PANE.get());
     }
 
     private static void glassPane(RecipeOutput output, ItemLike glass, ItemLike pane) {

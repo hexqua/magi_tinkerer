@@ -6,7 +6,7 @@ import net.stln.magitech.feature.tool.trait.Trait;
 
 import java.awt.Color;
 
-final class SoulhunterTrait extends Trait {
+public final class SoulhunterTrait extends Trait {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, "soulhunter");
 
     @Override

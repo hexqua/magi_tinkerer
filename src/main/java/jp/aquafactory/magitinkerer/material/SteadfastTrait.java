@@ -21,7 +21,7 @@ import net.stln.magitech.feature.tool.trait.Trait;
 import java.awt.Color;
 import java.util.List;
 
-final class SteadfastTrait extends Trait {
+public final class SteadfastTrait extends Trait {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, "steadfast");
     private static final double MIN_DURABILITY_RATIO = 1.5;
     private static final int BONUS_LIMIT_PERCENT = 40;

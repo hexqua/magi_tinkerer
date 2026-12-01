@@ -2,10 +2,10 @@ package jp.aquafactory.magitinkerer.gametest;
 
 import com.mojang.authlib.GameProfile;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.machine.ManaDurumMenderBlockEntity;
-import jp.aquafactory.magitinkerer.machine.MenderContent;
-import jp.aquafactory.magitinkerer.magicitem.TravelItem;
-import jp.aquafactory.magitinkerer.magicitem.TravelItemContent;
+import jp.aquafactory.magitinkerer.block.mender.ManaDurumMenderBlockEntity;
+import jp.aquafactory.magitinkerer.item.travel.TravelItem;
+import jp.aquafactory.magitinkerer.registry.BlockRegistry;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -28,8 +28,8 @@ import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.stln.magitech.core.api.mana.ManaCapabilities;
-import net.stln.magitech.feature.magic.MagicPerformanceHelper;
 import net.stln.magitech.data.DataAttachmentInit;
+import net.stln.magitech.feature.magic.MagicPerformanceHelper;
 import net.stln.magitech.feature.magic.cooldown.CooldownHelper;
 import net.stln.magitech.helper.ComponentHelper;
 import org.jetbrains.annotations.NotNull;
@@ -45,7 +45,7 @@ public final class TravelItemGameTests {
     @GameTest(template = "gametest/runtime")
     public static void mirrorsChargeAtTheirFlowAndCanBeExtractedWhenFull(GameTestHelper helper) {
         var pos = new BlockPos(1, 1, 1);
-        helper.setBlock(pos, MenderContent.MENDER.get());
+        helper.setBlock(pos, BlockRegistry.MENDER.get());
         ManaDurumMenderBlockEntity mender = helper.getBlockEntity(pos);
         var automation = helper.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,
                 helper.absolutePos(pos), Direction.EAST);
@@ -53,10 +53,10 @@ public final class TravelItemGameTests {
             helper.fail("The mender must expose automation");
             return;
         }
-        helper.assertTrue(!automation.insertItem(0, TravelItemContent.SIGNUM_THREAD.toStack(), false).isEmpty(),
+        helper.assertTrue(!automation.insertItem(0, ItemRegistry.SIGNUM_THREAD.toStack(), false).isEmpty(),
                 "The thread must not charge in the mender");
 
-        var mirror = TravelItemContent.SPATIAL_MIRROR.toStack();
+        var mirror = ItemRegistry.SPATIAL_MIRROR.toStack();
         ComponentHelper.updateMana(mirror, mana -> 291_500L);
         helper.assertTrue(automation.insertItem(0, mirror, false).isEmpty(), "The mender must accept the spatial mirror");
         mender.setMana(6_500);
@@ -80,7 +80,7 @@ public final class TravelItemGameTests {
                     var charged = automation.extractItem(0, 1, false);
                     helper.assertTrue(charged.is(mirror.getItem()) && ComponentHelper.getMana(charged) == 300_000
                             && mender.getMana() == 6_000, "Charging must stop at capacity and preserve the remaining mana");
-                    helper.assertTrue(automation.insertItem(0, TravelItemContent.DIMENSIONAL_MIRROR.toStack(), false).isEmpty(),
+                    helper.assertTrue(automation.insertItem(0, ItemRegistry.DIMENSIONAL_MIRROR.toStack(), false).isEmpty(),
                             "The mender must also accept the dimensional mirror");
                 })
                 .thenSucceed();
@@ -91,7 +91,7 @@ public final class TravelItemGameTests {
         var level = helper.getLevel();
         long delay = Math.floorMod(-level.getGameTime(), 10);
         helper.runAfterDelay(delay + 1, () -> withPlayer(helper, player -> {
-            var item = TravelItemContent.SIGNUM_THREAD.get();
+            var item = ItemRegistry.SIGNUM_THREAD.get();
             var stack = item.getDefaultInstance();
             player.setItemInHand(InteractionHand.OFF_HAND, stack);
             var mana = player.getCapability(ManaCapabilities.MANA_CAPABLE_ENTITY);
@@ -105,7 +105,7 @@ public final class TravelItemGameTests {
                     "The thread must not absorb mana between interval ticks");
         }));
         helper.runAfterDelay(delay + 10, () -> withPlayer(helper, player -> {
-            var stack = TravelItemContent.SIGNUM_THREAD.toStack();
+            var stack = ItemRegistry.SIGNUM_THREAD.toStack();
             player.setItemInHand(InteractionHand.OFF_HAND, stack);
             var mana = player.getCapability(ManaCapabilities.MANA_CAPABLE_ENTITY);
             if (mana == null) {
@@ -138,7 +138,7 @@ public final class TravelItemGameTests {
             Vec3 origin = Vec3.atBottomCenterOf(helper.absolutePos(start));
             player.setPos(origin);
 
-            var thread = TravelItemContent.SIGNUM_THREAD.get();
+            var thread = ItemRegistry.SIGNUM_THREAD.get();
             var stack = thread.getDefaultInstance();
             player.setItemInHand(InteractionHand.MAIN_HAND, stack);
             helper.assertTrue(thread.use(level, player, InteractionHand.MAIN_HAND).getResult() == InteractionResult.FAIL,
@@ -159,7 +159,7 @@ public final class TravelItemGameTests {
             helper.assertTrue(CooldownHelper.isCooldown(player, thread.spell()) && player.getCooldowns().isOnCooldown(thread),
                     "Success must start both thread cooldowns");
 
-            var mirror = TravelItemContent.SPATIAL_MIRROR.get();
+            var mirror = ItemRegistry.SPATIAL_MIRROR.get();
             var mirrorStack = mirror.getDefaultInstance();
             ComponentHelper.updateMana(mirrorStack, mana -> 300_000L);
             player.setItemInHand(InteractionHand.MAIN_HAND, mirrorStack);
@@ -177,7 +177,7 @@ public final class TravelItemGameTests {
                             + ", actual " + player.position() + ")");
             helper.assertTrue(ComponentHelper.getMana(mirrorStack) == 300_000 - mirrorCost,
                     "The mirror must spend item mana exactly once");
-            var other = TravelItemContent.DIMENSIONAL_MIRROR.get();
+            var other = ItemRegistry.DIMENSIONAL_MIRROR.get();
             var otherStack = other.getDefaultInstance();
             ComponentHelper.updateMana(otherStack, mana -> 300_000L);
             player.setItemInHand(InteractionHand.MAIN_HAND, otherStack);

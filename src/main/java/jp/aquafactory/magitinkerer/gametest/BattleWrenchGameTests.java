@@ -2,8 +2,8 @@ package jp.aquafactory.magitinkerer.gametest;
 
 import com.mojang.authlib.GameProfile;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.wrench.BattleWrenchMagic;
-import jp.aquafactory.magitinkerer.wrench.WrenchContent;
+import jp.aquafactory.magitinkerer.item.wrench.BattleWrenchMagic;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTest;
@@ -200,7 +200,7 @@ public final class BattleWrenchGameTests {
             helper.setBlock(pos, Blocks.AIR);
         }
         var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "battle-wrench-test"));
-        var weapon = new ItemStack(WrenchContent.BATTLE_WRENCH.get());
+        var weapon = new ItemStack(ItemRegistry.BATTLE_WRENCH.get());
         player.setPos(helper.absoluteVec(new Vec3(2.5, 1, 1)));
         player.setYRot(0);
         player.setXRot(25);

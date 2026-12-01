@@ -1,10 +1,8 @@
 package jp.aquafactory.magitinkerer.datagen;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.machine.MenderContent;
-import jp.aquafactory.magitinkerer.magicitem.TravelItemContent;
-import jp.aquafactory.magitinkerer.material.MaterialContent;
-import jp.aquafactory.magitinkerer.wrench.WrenchContent;
+import jp.aquafactory.magitinkerer.registry.BlockRegistry;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Block;
@@ -19,14 +17,14 @@ final class MaterialModelProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
-        glass(MaterialContent.MANEUVERING_COATED_GLASS.get(), MaterialContent.MANEUVERING_COATED_GLASS_PANE.get());
-        glass(MaterialContent.RESTRAINT_COATED_GLASS.get(), MaterialContent.RESTRAINT_COATED_GLASS_PANE.get());
-        itemModels().basicItem(MaterialContent.DURUSIUM_INGOT.get());
-        itemModels().basicItem(TravelItemContent.SIGNUM_THREAD.get());
-        itemModels().basicItem(TravelItemContent.SPATIAL_MIRROR.get());
-        itemModels().basicItem(TravelItemContent.DIMENSIONAL_MIRROR.get());
-        itemModels().basicItem(WrenchContent.WRENCH.get());
-        simpleBlockWithItem(MenderContent.MENDER.get(),
+        glass(BlockRegistry.MANEUVERING_COATED_GLASS.get(), BlockRegistry.MANEUVERING_COATED_GLASS_PANE.get());
+        glass(BlockRegistry.RESTRAINT_COATED_GLASS.get(), BlockRegistry.RESTRAINT_COATED_GLASS_PANE.get());
+        itemModels().basicItem(ItemRegistry.DURUSIUM_INGOT.get());
+        itemModels().basicItem(ItemRegistry.SIGNUM_THREAD.get());
+        itemModels().basicItem(ItemRegistry.SPATIAL_MIRROR.get());
+        itemModels().basicItem(ItemRegistry.DIMENSIONAL_MIRROR.get());
+        itemModels().basicItem(ItemRegistry.WRENCH.get());
+        simpleBlockWithItem(BlockRegistry.MENDER.get(),
                 models().getExistingFile(modLoc("block/mana_durum_mender")));
     }
 

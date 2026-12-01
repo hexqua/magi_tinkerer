@@ -1,8 +1,9 @@
 package jp.aquafactory.magitinkerer.gametest;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.material.MaterialContent;
-import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.registry.BlockRegistry;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
+import jp.aquafactory.magitinkerer.registry.ToolMaterialRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
@@ -36,7 +37,7 @@ public final class ToolMaterialGameTests {
         var level = helper.getLevel();
         var recipes = level.getRecipeManager();
         var registries = level.registryAccess();
-        var prismarine = ToolMaterials.PRISMARINE_CRYSTAL.get();
+        var prismarine = ToolMaterialRegistry.PRISMARINE_CRYSTAL.get();
         var iron = MaterialInit.IRON.get();
 
         var spikeHead = cutSpikeHead(helper, Items.PRISMARINE_CRYSTALS, prismarine);
@@ -60,11 +61,11 @@ public final class ToolMaterialGameTests {
 
     @GameTest(template = "gametest/runtime")
     public static void coatedGlassAndDurusiumCanBeCutIntoParts(GameTestHelper helper) {
-        cutSpikeHead(helper, MaterialContent.MANEUVERING_COATED_GLASS.get(),
-                ToolMaterials.MANEUVERING_COATED_GLASS.get());
-        cutSpikeHead(helper, MaterialContent.RESTRAINT_COATED_GLASS.get(),
-                ToolMaterials.RESTRAINT_COATED_GLASS.get());
-        cutSpikeHead(helper, MaterialContent.DURUSIUM_INGOT.get(), ToolMaterials.DURUSIUM.get());
+        cutSpikeHead(helper, BlockRegistry.MANEUVERING_COATED_GLASS.get(),
+                ToolMaterialRegistry.MANEUVERING_COATED_GLASS.get());
+        cutSpikeHead(helper, BlockRegistry.RESTRAINT_COATED_GLASS.get(),
+                ToolMaterialRegistry.RESTRAINT_COATED_GLASS.get());
+        cutSpikeHead(helper, ItemRegistry.DURUSIUM_INGOT.get(), ToolMaterialRegistry.DURUSIUM.get());
         helper.succeed();
     }
 
@@ -86,13 +87,13 @@ public final class ToolMaterialGameTests {
     @GameTest(template = "gametest/runtime")
     public static void soulstainedSteelRecipeIsOptionalButEquipmentRemainsReadable(GameTestHelper helper) {
         var level = helper.getLevel();
-        var steel = ToolMaterials.SOULSTAINED_STEEL.get();
+        var steel = ToolMaterialRegistry.SOULSTAINED_STEEL.get();
         var recipeId = steel.getId().withPrefix("part_material/");
         boolean malumLoaded = ModList.get().isLoaded(MagiTinkerer.MALUM_MOD_ID);
         helper.assertTrue(level.getRecipeManager().byKey(recipeId).isPresent() == malumLoaded,
                 "The soulstained steel material recipe should follow Malum availability");
         if (malumLoaded) {
-            var ingot = BuiltInRegistries.ITEM.get(ToolMaterials.SOULSTAINED_STEEL_INGOT);
+            var ingot = BuiltInRegistries.ITEM.get(ToolMaterialRegistry.SOULSTAINED_STEEL_INGOT);
             cutSpikeHead(helper, ingot, steel);
         }
 

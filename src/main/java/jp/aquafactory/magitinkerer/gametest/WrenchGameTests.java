@@ -3,12 +3,12 @@ package jp.aquafactory.magitinkerer.gametest;
 import com.mojang.authlib.GameProfile;
 import com.mojang.datafixers.util.Pair;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.machine.ManaDurumMenderBlockEntity;
-import jp.aquafactory.magitinkerer.machine.MenderContent;
-import jp.aquafactory.magitinkerer.magicitem.TravelItemContent;
-import jp.aquafactory.magitinkerer.wrench.WrenchContent;
-import jp.aquafactory.magitinkerer.wrench.WrenchLink;
-import jp.aquafactory.magitinkerer.wrench.WrenchLinkIndex;
+import jp.aquafactory.magitinkerer.block.mender.ManaDurumMenderBlockEntity;
+import jp.aquafactory.magitinkerer.item.wrench.WrenchInteraction;
+import jp.aquafactory.magitinkerer.item.wrench.WrenchLink;
+import jp.aquafactory.magitinkerer.item.wrench.WrenchLinkIndex;
+import jp.aquafactory.magitinkerer.registry.BlockRegistry;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -63,7 +63,7 @@ public final class WrenchGameTests {
     public static void creativeBattleWrenchDismantlesFurnaceAndRespectsBreakProtection(GameTestHelper helper) {
         var player = player(helper);
         player.setGameMode(GameType.CREATIVE);
-        var wrench = new ItemStack(WrenchContent.BATTLE_WRENCH.get());
+        var wrench = new ItemStack(ItemRegistry.BATTLE_WRENCH.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
         var block = BlockInit.THERMAL_MANA_FURNACE.get();
         placeFurnace(helper, player);
@@ -101,9 +101,9 @@ public final class WrenchGameTests {
     @GameTest(template = "gametest/combat_geometry")
     public static void battleWrenchRotatesAndDismantlesWithoutWear(GameTestHelper helper) {
         var player = player(helper);
-        var wrench = new ItemStack(WrenchContent.BATTLE_WRENCH.get());
+        var wrench = new ItemStack(ItemRegistry.BATTLE_WRENCH.get());
         player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
-        helper.assertTrue(wrench.is(Tags.Items.TOOLS_WRENCH) && WrenchContent.isHeld(player),
+        helper.assertTrue(wrench.is(Tags.Items.TOOLS_WRENCH) && WrenchInteraction.isHeld(player),
                 "The battle wrench should join the wrench tag and enable the network overlay");
         helper.setBlock(MACHINE, Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
         helper.assertTrue(use(helper, player, MACHINE, Direction.NORTH).consumesAction()
@@ -168,7 +168,7 @@ public final class WrenchGameTests {
         testTags.put(wrenchTag, wrenches);
         try {
             items.bindTags(testTags);
-            helper.assertTrue(tool.is(wrenchTag) && !WrenchContent.isHeld(player),
+            helper.assertTrue(tool.is(wrenchTag) && !WrenchInteraction.isHeld(player),
                     "A tagged tool must not enable Magi Wrench connection visualization");
             player.setShiftKeyDown(true);
             use(helper, player, MACHINE.above(), Direction.EAST);
@@ -312,9 +312,9 @@ public final class WrenchGameTests {
     public static void wrenchKeepsInventoryDropsAndRespectsRemovalRestrictions(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         player.setShiftKeyDown(true);
-        helper.setBlock(MACHINE, MenderContent.MENDER.get());
+        helper.setBlock(MACHINE, BlockRegistry.MENDER.get());
         ManaDurumMenderBlockEntity mender = helper.getBlockEntity(MACHINE);
-        Item mirror = TravelItemContent.SPATIAL_MIRROR.get();
+        Item mirror = ItemRegistry.SPATIAL_MIRROR.get();
         mender.setItem(0, new ItemStack(mirror));
         helper.assertTrue(mender.getItem(0).is(mirror), "The fixture must contain a supported item");
         BlockPos target = helper.absolutePos(MACHINE);
@@ -335,7 +335,7 @@ public final class WrenchGameTests {
         }
 
         helper.assertTrue(use(helper, player, MACHINE, Direction.NORTH).consumesAction()
-                        && player.getInventory().countItem(MenderContent.MENDER_ITEM.get()) == 1,
+                        && player.getInventory().countItem(ItemRegistry.MENDER_ITEM.get()) == 1,
                 "Wrench should collect the mender directly");
         helper.assertItemEntityCountIs(mirror, MACHINE, 1, 1);
         helper.setBlock(MACHINE, BlockInit.CREATIVE_MANA_SOURCE.get());
@@ -404,7 +404,7 @@ public final class WrenchGameTests {
         player.setGameMode(GameType.SURVIVAL);
         var pos = helper.absolutePos(PLAYER);
         player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
-        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(WrenchContent.WRENCH.get()));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ItemRegistry.WRENCH.get()));
         return player;
     }
 

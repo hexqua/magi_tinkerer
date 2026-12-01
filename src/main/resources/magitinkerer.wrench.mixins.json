@@ -1,6 +1,6 @@
 {
   "required": true,
-  "package": "jp.aquafactory.magitinkerer.wrench.mixin",
+  "package": "jp.aquafactory.magitinkerer.mixin.wrench",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LivingEntityMixin",

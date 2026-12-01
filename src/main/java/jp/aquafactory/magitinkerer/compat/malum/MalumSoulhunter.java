@@ -3,7 +3,7 @@ package jp.aquafactory.magitinkerer.compat.malum;
 import com.sammy.malum.registry.common.MalumAttachmentTypes;
 import com.sammy.malum.registry.common.MalumAttributes;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.registry.ToolMaterialRegistry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -97,7 +97,7 @@ public final class MalumSoulhunter {
                 || ComponentHelper.isBroken(weapon)) {
             return 0;
         }
-        var trait = ToolMaterials.SOULSTAINED_STEEL.get().getTrait();
+        var trait = ToolMaterialRegistry.SOULSTAINED_STEEL.get().getTrait();
         return TraitHelper.getTrait(weapon).stream()
                 .filter(instance -> instance.trait() == trait)
                 .findFirst().map(TraitInstance::level).orElse(0);

@@ -2,7 +2,7 @@ package jp.aquafactory.magitinkerer.gametest;
 
 import com.sammy.malum.common.entity.spirit.SpiritItemEntity;
 import com.sammy.malum.registry.common.MalumAttachmentTypes;
-import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.registry.ToolMaterialRegistry;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -24,7 +24,7 @@ final class MalumSoulhunterGameTest {
     }
 
     static void verify(GameTestHelper helper) {
-        var steel = ToolMaterials.SOULSTAINED_STEEL.get();
+        var steel = ToolMaterialRegistry.SOULSTAINED_STEEL.get();
         var iron = MaterialInit.IRON.get();
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
         // 初回討伐の百科事典も Malum ではスピリットと同じ Entity として生成される。
@@ -49,7 +49,7 @@ final class MalumSoulhunterGameTest {
     private static void checkBattleWrench(GameTestHelper helper, float health, boolean magicKill) {
         var player = BattleWrenchGameTests.attacker(helper);
         player.getData(MalumAttachmentTypes.PROGRESSION_DATA).obtainedEncyclopedia = true;
-        var wand = SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), ToolMaterials.SOULSTAINED_STEEL.get());
+        var wand = SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), ToolMaterialRegistry.SOULSTAINED_STEEL.get());
         player.setItemInHand(InteractionHand.OFF_HAND, wand);
         player.getAttribute(AttributeInit.SPELL_POWER).setBaseValue(2);
         BattleWrenchGameTests.setMana(player, 10_000);
