@@ -4,6 +4,7 @@ import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.machine.MenderContent;
 import jp.aquafactory.magitinkerer.magicitem.TravelItemContent;
 import jp.aquafactory.magitinkerer.material.MaterialContent;
+import jp.aquafactory.magitinkerer.wrench.WrenchContent;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Block;
@@ -24,6 +25,7 @@ final class MaterialModelProvider extends BlockStateProvider {
         itemModels().basicItem(TravelItemContent.SIGNUM_THREAD.get());
         itemModels().basicItem(TravelItemContent.SPATIAL_MIRROR.get());
         itemModels().basicItem(TravelItemContent.DIMENSIONAL_MIRROR.get());
+        itemModels().basicItem(WrenchContent.WRENCH.get());
         simpleBlockWithItem(MenderContent.MENDER.get(),
                 models().getExistingFile(modLoc("block/mana_durum_mender")));
     }

@@ -1,7 +1,10 @@
 package jp.aquafactory.magitinkerer.compat.bettercombat.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.CombatServer;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.SupportedWeapons;
+import jp.aquafactory.magitinkerer.wrench.BattleWrenchAttack;
 import net.bettercombat.api.AttackHand;
 import net.bettercombat.logic.PlayerAttackHelper;
 import net.bettercombat.network.Packets;
@@ -28,5 +31,20 @@ public abstract class ServerAttackMixin {
         AttackHand hand = PlayerAttackHelper.getCurrentAttack(player, request.comboCount());
         if (hand != null && SupportedWeapons.contains(hand.itemStack())) ci.cancel();
         else CombatServer.observeOrdinaryAttack(player, request.comboCount(), hand);
+    }
+
+    @WrapOperation(method = "handleAttackRequest", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/server/MinecraftServer;executeIfPossible(Ljava/lang/Runnable;)V"))
+    private static void magitinkerer$withWrenchSwing(MinecraftServer executor, Runnable task, Operation<Void> original,
+                                                    Packets.C2S_AttackRequest request, MinecraftServer server,
+                                                    ServerPlayer player) {
+        original.call(executor, (Runnable) () -> {
+            AttackHand hand = PlayerAttackHelper.getCurrentAttack(player, request.comboCount());
+            if (hand != null) {
+                BattleWrenchAttack.swing(player, hand.itemStack(), task);
+            } else {
+                task.run();
+            }
+        });
     }
 }

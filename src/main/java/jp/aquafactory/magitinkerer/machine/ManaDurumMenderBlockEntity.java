@@ -3,6 +3,7 @@ package jp.aquafactory.magitinkerer.machine;
 import jp.aquafactory.magitinkerer.magicitem.TravelItem;
 import jp.aquafactory.magitinkerer.machine.client.MenderClientEffects;
 import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.wrench.WrenchContent;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -132,7 +133,9 @@ public final class ManaDurumMenderBlockEntity extends ManaMachineBlockEntity {
             getManaHandler(null).consumeMana(repaired * MANA_PER_POINT);
             tool.setDamageValue(damage - repaired);
             // ツールの破損判定を Magitech の耐久しきい値に揃える。
-            tool.set(ComponentInit.BROKEN_COMPONENT, tool.getDamageValue() + 1 >= tool.getMaxDamage());
+            if (tool.getItem() instanceof SynthesisedToolItem) {
+                tool.set(ComponentInit.BROKEN_COMPONENT, tool.getDamageValue() + 1 >= tool.getMaxDamage());
+            }
             setChanged();
             sendToolUpdate();
             level.blockEvent(pos, getBlockState().getBlock(), REPAIR_EVENT, 0);
@@ -174,8 +177,9 @@ public final class ManaDurumMenderBlockEntity extends ManaMachineBlockEntity {
 
     @Override
     public boolean canPlaceItem(int slot, @NotNull ItemStack stack) {
-        return slot == 0 && (isMirror(stack) || stack.getItem() instanceof SynthesisedToolItem
-                && stack.isDamageableItem() && ComponentHelper.getPartMaterials(stack).contains(ToolMaterials.DURUSIUM.get()));
+        return slot == 0 && (isMirror(stack) || stack.isDamageableItem()
+                && (stack.is(WrenchContent.BATTLE_WRENCH.get()) || stack.getItem() instanceof SynthesisedToolItem
+                && ComponentHelper.getPartMaterials(stack).contains(ToolMaterials.DURUSIUM.get())));
     }
 
     @Override

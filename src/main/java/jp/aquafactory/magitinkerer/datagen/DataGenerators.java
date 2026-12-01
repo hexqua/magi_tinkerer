@@ -4,7 +4,10 @@ import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.machine.MenderContent;
 import jp.aquafactory.magitinkerer.material.MaterialContent;
 import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.wrench.BattleWrenchMagic;
+import jp.aquafactory.magitinkerer.wrench.WrenchContent;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
@@ -12,15 +15,21 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.stln.magitech.content.block.BlockInit;
 import net.stln.magitech.content.recipe.ToolMaterialRecipe;
 import net.stln.magitech.feature.tool.material.ToolMaterial;
 import org.jetbrains.annotations.NotNull;
@@ -37,9 +46,23 @@ public final class DataGenerators {
         var generator = event.getGenerator();
         var output = generator.getPackOutput();
         generator.addProvider(event.includeServer(), new MagiTinkererRecipes(output, event.getLookupProvider()));
-        generator.addProvider(event.includeServer(), new MaterialTags(output, event.getLookupProvider(), event.getExistingFileHelper()));
+        generator.addProvider(event.includeServer(), new MagiTinkererItemTags(output, event.getLookupProvider(),
+                event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new MachineBlockTags(output, event.getLookupProvider(),
                 event.getExistingFileHelper()));
+        var damageTypes = new DatapackBuiltinEntriesProvider(output, event.getLookupProvider(),
+                new RegistrySetBuilder().add(Registries.DAMAGE_TYPE,
+                        context -> context.register(BattleWrenchMagic.BURST, new DamageType("magitech_hollow", 0.5F))),
+                Set.of(MagiTinkerer.MOD_ID));
+        generator.addProvider(event.includeServer(), damageTypes);
+        generator.addProvider(event.includeServer(), new TagsProvider<DamageType>(output, Registries.DAMAGE_TYPE,
+                damageTypes.getRegistryProvider(), MagiTinkerer.MOD_ID, event.getExistingFileHelper()) {
+            @Override
+            protected void addTags(@NotNull HolderLookup.Provider lookup) {
+                tag(DamageTypeTags.BYPASSES_COOLDOWN).add(BattleWrenchMagic.BURST);
+                tag(Tags.DamageTypes.IS_MAGIC).add(BattleWrenchMagic.BURST);
+            }
+        });
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(MaterialBlockLoot::new, LootContextParamSets.BLOCK)),
                 event.getLookupProvider()));
@@ -47,6 +70,7 @@ public final class DataGenerators {
         generator.addProvider(event.includeClient(), new ToolMaterialSpriteSourceProvider(output, event.getLookupProvider(),
                 event.getExistingFileHelper()));
         generator.addProvider(event.includeClient(), new MaterialModelProvider(output, event.getExistingFileHelper()));
+        generator.addProvider(event.includeClient(), new MagiTinkererSoundDefinitions(output, event.getExistingFileHelper()));
     }
 
     private static final class MachineBlockTags extends BlockTagsProvider {
@@ -59,6 +83,24 @@ public final class DataGenerators {
         protected void addTags(@NotNull HolderLookup.Provider registries) {
             tag(BlockTags.MINEABLE_WITH_AXE).add(MenderContent.MENDER.get());
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MenderContent.MENDER.get());
+            tag(WrenchContent.WRENCH_PICKUP).add(
+                    BlockInit.ZARDIUS_CRUCIBLE.get(), BlockInit.INFUSION_ALTAR.get(),
+                    BlockInit.PEDESTAL_PYLON.get(), BlockInit.MANA_NODE.get(),
+                    BlockInit.MANA_RELAY.get(), BlockInit.MANA_VESSEL.get(),
+                    BlockInit.MANA_STRANDER.get(), BlockInit.MANA_RECEIVER.get(),
+                    BlockInit.MANA_COLLECTOR.get(), BlockInit.INFUSER.get(),
+                    BlockInit.CRUSHER.get(), BlockInit.COMPRESSOR.get(),
+                    BlockInit.CHILLER.get(), BlockInit.HEAT_BURNER.get(),
+                    BlockInit.ENVIROMETER.get(), BlockInit.THERMAL_MANA_FURNACE.get(),
+                    BlockInit.ITEM_COLLECTOR.get(), BlockInit.MANA_JUNCTION.get(),
+                    BlockInit.ENTANGLER.get(), BlockInit.DETANGLER.get(),
+                    BlockInit.MANA_PUMP.get(), BlockInit.ENHANCED_MANA_NODE.get(),
+                    BlockInit.ENHANCED_MANA_RELAY.get(), BlockInit.ENHANCED_MANA_VESSEL.get(),
+                    BlockInit.TRAP_HATCH.get(), BlockInit.CREATIVE_MANA_SOURCE.get(),
+                    BlockInit.CREATIVE_MANA_SINK.get(), BlockInit.TOOL_HANGER.get(),
+                    BlockInit.ENGINEERING_WORKBENCH.get(), BlockInit.ASSEMBLY_WORKBENCH.get(),
+                    BlockInit.REPAIRING_WORKBENCH.get(), BlockInit.UPGRADE_WORKBENCH.get(),
+                    MenderContent.MENDER.get());
         }
     }
 
@@ -95,15 +137,17 @@ public final class DataGenerators {
         }
     }
 
-    private static final class MaterialTags extends TagsProvider<Item> {
-        private MaterialTags(PackOutput output, CompletableFuture<HolderLookup.Provider> registries,
-                             ExistingFileHelper existingFiles) {
+    private static final class MagiTinkererItemTags extends TagsProvider<Item> {
+        private MagiTinkererItemTags(PackOutput output, CompletableFuture<HolderLookup.Provider> registries,
+                                     ExistingFileHelper existingFiles) {
             super(output, Registries.ITEM, registries, MagiTinkerer.MOD_ID, existingFiles);
         }
 
         @Override
         protected void addTags(@NotNull HolderLookup.Provider registries) {
             tag(ToolMaterials.SOULSTAINED_STEEL_INGOTS).addOptional(ToolMaterials.SOULSTAINED_STEEL_INGOT);
+            tag(Tags.Items.TOOLS_WRENCH).add(WrenchContent.WRENCH.getKey(), WrenchContent.BATTLE_WRENCH.getKey());
+            tag(ItemTags.SWORDS).add(WrenchContent.BATTLE_WRENCH.getKey());
         }
     }
 }

@@ -2,6 +2,7 @@ package jp.aquafactory.magitinkerer.datagen;
 
 import jp.aquafactory.magitinkerer.magicitem.TravelItemContent;
 import jp.aquafactory.magitinkerer.material.MaterialContent;
+import jp.aquafactory.magitinkerer.wrench.WrenchContent;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -60,6 +61,24 @@ final class InfusionAltarRecipes {
                         ),
                         500_000,
                         TravelItemContent.DIMENSIONAL_MIRROR.toStack(1)
+                ),
+                null
+        );
+
+        output.accept(
+                WrenchContent.BATTLE_WRENCH.getId().withPrefix("infusion/"),
+                new InfusionRecipe(
+                        "",
+                        SizedIngredient.of(WrenchContent.WRENCH.get(), 1),
+                        List.of(
+                                SizedIngredient.of(ItemInit.FLUXIUM_INGOT.get(), 4),
+                                SizedIngredient.of(MaterialContent.DURUSIUM_INGOT.get(), 2),
+                                SizedIngredient.of(ItemInit.ENDER_METAL_INGOT.get(), 4),
+                                SizedIngredient.of(ItemInit.HOLLOW_CRYSTAL.get(), 4),
+                                SizedIngredient.of(ItemInit.TREMOR_CRYSTAL.get(), 8)
+                        ),
+                        500_000,
+                        WrenchContent.BATTLE_WRENCH.toStack(1)
                 ),
                 null
         );

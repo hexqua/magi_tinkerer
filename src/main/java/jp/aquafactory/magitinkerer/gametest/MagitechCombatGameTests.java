@@ -26,6 +26,11 @@ public final class MagitechCombatGameTests {
     private MagitechCombatGameTests() {}
 
     @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
+    public static void battleWrenchVanillaSweepUsesTheDirectTarget(GameTestHelper helper) {
+        BattleWrenchGameTests.verifyVanillaSweep(helper);
+    }
+
+    @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
     public static void originalLeftClickAttacksWithoutBetterCombat(GameTestHelper helper) {
         for (BlockPos pos : BlockPos.betweenClosed(0, 1, 0, 4, 4, 4)) {
             helper.setBlock(pos, Blocks.AIR);

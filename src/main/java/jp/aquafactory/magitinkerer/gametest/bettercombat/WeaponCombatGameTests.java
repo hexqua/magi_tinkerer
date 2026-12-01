@@ -1,6 +1,7 @@
 package jp.aquafactory.magitinkerer.gametest.bettercombat;
 
 import com.mojang.authlib.GameProfile;
+import jp.aquafactory.magitinkerer.gametest.BattleWrenchGameTests;
 import io.netty.buffer.Unpooled;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.compat.bettercombat.combat.AttackContext;
@@ -60,6 +61,38 @@ import java.util.UUID;
 @SuppressWarnings("unused")
 public final class WeaponCombatGameTests {
     private WeaponCombatGameTests() {}
+
+    @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
+    public static void battleWrenchExplodesAtTheAimedContactOncePerBetterCombatSwing(GameTestHelper helper) {
+        battleWrenchSwing(helper, true);
+    }
+
+    @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
+    public static void battleWrenchExplodesAtTheNearestContactWhenAimMisses(GameTestHelper helper) {
+        battleWrenchSwing(helper, false);
+    }
+
+    private static void battleWrenchSwing(GameTestHelper helper, boolean aim) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        var near = BattleWrenchGameTests.cow(helper, 1.05, 1.65);
+        var far = BattleWrenchGameTests.cow(helper, aim ? 2.5 : 3.9, 3.2);
+        BattleWrenchGameTests.setMana(player, 20_000);
+        boolean vanilla = Packets.C2S_AttackRequest.UseVanillaPacket;
+        try {
+            Packets.C2S_AttackRequest.UseVanillaPacket = false;
+            var packet = new Packets.C2S_AttackRequest(0, false, 0, aim ? far.getId() : -1,
+                    new int[] {near.getId(), far.getId()});
+            ServerNetwork.handleAttackRequest(packet, player.server, player, player.connection);
+        } finally {
+            Packets.C2S_AttackRequest.UseVanillaPacket = vanilla;
+        }
+        helper.assertTrue(near.getHealth() < 40 && far.getHealth() < 40, "Both Better Combat contacts should deal physical damage");
+        helper.assertTrue(BattleWrenchGameTests.wasBurst(far) == aim
+                        && BattleWrenchGameTests.wasBurst(near) != aim
+                        && BattleWrenchGameTests.mana(player) == 10_000,
+                "Only the selected contact should receive the single burst");
+        helper.succeed();
+    }
 
     @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
     public static void allFourWeaponsUseMagitechDamageAndConsumeOnce(GameTestHelper helper) {

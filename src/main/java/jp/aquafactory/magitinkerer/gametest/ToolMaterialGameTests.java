@@ -112,4 +112,12 @@ public final class ToolMaterialGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
+    public static void battleWrenchDoesNotApplyOffhandSoulhunter(GameTestHelper helper) {
+        if (ModList.get().isLoaded(MagiTinkerer.MALUM_MOD_ID)) {
+            MalumSoulhunterGameTest.verifyBattleWrench(helper);
+        }
+        helper.succeed();
+    }
 }

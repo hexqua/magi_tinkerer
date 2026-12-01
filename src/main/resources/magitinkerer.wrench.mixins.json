@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "jp.aquafactory.magitinkerer.wrench.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "LivingEntityMixin",
+    "PlayerAttackMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
