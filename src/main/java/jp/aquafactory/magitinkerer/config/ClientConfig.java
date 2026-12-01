@@ -19,7 +19,7 @@ public final class ClientConfig {
 
     static {
         var builder = new ModConfigSpec.Builder();
-        builder.push("wrenchOverlay");
+        builder.push("items").push("wrench").push("overlay");
         SOLID_RADIUS = builder.comment("Maximum solid-link endpoint distance from the player, in blocks. Zero hides solid links.")
                 .defineInRange("solidRadius", WrenchNetwork.LINK_SYNC_RADIUS, 0, WrenchNetwork.LINK_SYNC_RADIUS);
         MAX_SOLID_LINKS = builder.comment("Maximum number of solid links to show. Zero hides solid links.")
@@ -38,7 +38,7 @@ public final class ClientConfig {
                 .defineInRange("candidateColor", 0xB7C9F5, 0, 0xFFFFFF);
         UNSTABLE_CANDIDATE_COLOR = builder.comment("Prediction color for links visible in only one direction, as a packed 24-bit RGB integer. Default: 0xFFE66D.")
                 .defineInRange("unstableCandidateColor", 0xFFE66D, 0, 0xFFFFFF);
-        builder.pop();
+        builder.pop(3);
         SPEC = builder.build();
     }
 
