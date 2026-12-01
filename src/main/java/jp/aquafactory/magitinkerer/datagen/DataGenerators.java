@@ -1,11 +1,11 @@
 package jp.aquafactory.magitinkerer.datagen;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.machine.MenderContent;
-import jp.aquafactory.magitinkerer.material.MaterialContent;
-import jp.aquafactory.magitinkerer.material.ToolMaterials;
-import jp.aquafactory.magitinkerer.wrench.BattleWrenchMagic;
-import jp.aquafactory.magitinkerer.wrench.WrenchContent;
+import jp.aquafactory.magitinkerer.item.wrench.BattleWrenchMagic;
+import jp.aquafactory.magitinkerer.item.wrench.WrenchInteraction;
+import jp.aquafactory.magitinkerer.registry.BlockRegistry;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
+import jp.aquafactory.magitinkerer.registry.ToolMaterialRegistry;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
@@ -81,9 +81,9 @@ public final class DataGenerators {
 
         @Override
         protected void addTags(@NotNull HolderLookup.Provider registries) {
-            tag(BlockTags.MINEABLE_WITH_AXE).add(MenderContent.MENDER.get());
-            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(MenderContent.MENDER.get());
-            tag(WrenchContent.WRENCH_PICKUP).add(
+            tag(BlockTags.MINEABLE_WITH_AXE).add(BlockRegistry.MENDER.get());
+            tag(BlockTags.MINEABLE_WITH_PICKAXE).add(BlockRegistry.MENDER.get());
+            tag(WrenchInteraction.WRENCH_PICKUP).add(
                     BlockInit.ZARDIUS_CRUCIBLE.get(), BlockInit.INFUSION_ALTAR.get(),
                     BlockInit.PEDESTAL_PYLON.get(), BlockInit.MANA_NODE.get(),
                     BlockInit.MANA_RELAY.get(), BlockInit.MANA_VESSEL.get(),
@@ -100,7 +100,7 @@ public final class DataGenerators {
                     BlockInit.CREATIVE_MANA_SINK.get(), BlockInit.TOOL_HANGER.get(),
                     BlockInit.ENGINEERING_WORKBENCH.get(), BlockInit.ASSEMBLY_WORKBENCH.get(),
                     BlockInit.REPAIRING_WORKBENCH.get(), BlockInit.UPGRADE_WORKBENCH.get(),
-                    MenderContent.MENDER.get());
+                    BlockRegistry.MENDER.get());
         }
     }
 
@@ -118,17 +118,17 @@ public final class DataGenerators {
         }
 
         private static void buildMaterialRecipes(RecipeOutput output) {
-            materialRecipe(output, Ingredient.of(Items.PRISMARINE_CRYSTALS), ToolMaterials.PRISMARINE_CRYSTAL.get());
-            materialRecipe(output, Ingredient.of(MaterialContent.MANEUVERING_COATED_GLASS.get()),
-                    ToolMaterials.MANEUVERING_COATED_GLASS.get());
-            materialRecipe(output, Ingredient.of(MaterialContent.RESTRAINT_COATED_GLASS.get()),
-                    ToolMaterials.RESTRAINT_COATED_GLASS.get());
-            materialRecipe(output, Ingredient.of(MaterialContent.DURUSIUM_INGOT.get()), ToolMaterials.DURUSIUM.get());
+            materialRecipe(output, Ingredient.of(Items.PRISMARINE_CRYSTALS), ToolMaterialRegistry.PRISMARINE_CRYSTAL.get());
+            materialRecipe(output, Ingredient.of(BlockRegistry.MANEUVERING_COATED_GLASS.get()),
+                    ToolMaterialRegistry.MANEUVERING_COATED_GLASS.get());
+            materialRecipe(output, Ingredient.of(BlockRegistry.RESTRAINT_COATED_GLASS.get()),
+                    ToolMaterialRegistry.RESTRAINT_COATED_GLASS.get());
+            materialRecipe(output, Ingredient.of(ItemRegistry.DURUSIUM_INGOT.get()), ToolMaterialRegistry.DURUSIUM.get());
 
             var malumOutput = output.withConditions(new ModLoadedCondition(MagiTinkerer.MALUM_MOD_ID),
-                    new ItemExistsCondition(ToolMaterials.SOULSTAINED_STEEL_INGOT));
-            materialRecipe(malumOutput, Ingredient.of(ToolMaterials.SOULSTAINED_STEEL_INGOTS),
-                    ToolMaterials.SOULSTAINED_STEEL.get());
+                    new ItemExistsCondition(ToolMaterialRegistry.SOULSTAINED_STEEL_INGOT));
+            materialRecipe(malumOutput, Ingredient.of(ToolMaterialRegistry.SOULSTAINED_STEEL_INGOTS),
+                    ToolMaterialRegistry.SOULSTAINED_STEEL.get());
         }
 
         private static void materialRecipe(RecipeOutput output, Ingredient ingredient, ToolMaterial material) {
@@ -145,9 +145,9 @@ public final class DataGenerators {
 
         @Override
         protected void addTags(@NotNull HolderLookup.Provider registries) {
-            tag(ToolMaterials.SOULSTAINED_STEEL_INGOTS).addOptional(ToolMaterials.SOULSTAINED_STEEL_INGOT);
-            tag(Tags.Items.TOOLS_WRENCH).add(WrenchContent.WRENCH.getKey(), WrenchContent.BATTLE_WRENCH.getKey());
-            tag(ItemTags.SWORDS).add(WrenchContent.BATTLE_WRENCH.getKey());
+            tag(ToolMaterialRegistry.SOULSTAINED_STEEL_INGOTS).addOptional(ToolMaterialRegistry.SOULSTAINED_STEEL_INGOT);
+            tag(Tags.Items.TOOLS_WRENCH).add(ItemRegistry.WRENCH.getKey(), ItemRegistry.BATTLE_WRENCH.getKey());
+            tag(ItemTags.SWORDS).add(ItemRegistry.BATTLE_WRENCH.getKey());
         }
     }
 }

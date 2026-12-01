@@ -1,7 +1,7 @@
 package jp.aquafactory.magitinkerer.gametest;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.registry.ToolMaterialRegistry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.InteractionHand;
@@ -29,8 +29,8 @@ public final class CoatedMaterialGameTests {
     @GameTest(template = "gametest/runtime")
     public static void coatedGlassSharesOneDurabilityPenaltyAfterFragileAndDurance(GameTestHelper helper) {
         var wand = SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), MaterialInit.GLASS.get(),
-                MaterialInit.IRON.get(), ToolMaterials.MANEUVERING_COATED_GLASS.get(),
-                ToolMaterials.RESTRAINT_COATED_GLASS.get());
+                MaterialInit.IRON.get(), ToolMaterialRegistry.MANEUVERING_COATED_GLASS.get(),
+                ToolMaterialRegistry.RESTRAINT_COATED_GLASS.get());
         var item = (SynthesisedToolItem) wand.getItem();
         var base = SynthesisedToolItem.getUpgradedProperties(wand);
         var applied = item.getAppliedProperties(null, helper.getLevel(), wand);
@@ -51,9 +51,9 @@ public final class CoatedMaterialGameTests {
     public static void steadfastUsesReducedDurabilityAndCapsItsLevel(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = helper.makeMockPlayer(GameType.SURVIVAL);
-        var durusium = ToolMaterials.DURUSIUM.get();
+        var durusium = ToolMaterialRegistry.DURUSIUM.get();
         var wand = SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), MaterialInit.DIAMOND.get(),
-                MaterialInit.IRON.get(), durusium, ToolMaterials.MANEUVERING_COATED_GLASS.get());
+                MaterialInit.IRON.get(), durusium, ToolMaterialRegistry.MANEUVERING_COATED_GLASS.get());
         var item = (SynthesisedToolItem) wand.getItem();
         var base = SynthesisedToolItem.getUpgradedProperties(wand);
         player.setItemInHand(InteractionHand.MAIN_HAND, wand);
@@ -87,7 +87,7 @@ public final class CoatedMaterialGameTests {
         assertSteadfastTooltip(helper, durusium.getTrait(), wand, applied, displayedBonus, false);
 
         var belowThreshold = SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), MaterialInit.DIAMOND.get(),
-                MaterialInit.DIAMOND.get(), durusium, ToolMaterials.MANEUVERING_COATED_GLASS.get());
+                MaterialInit.DIAMOND.get(), durusium, ToolMaterialRegistry.MANEUVERING_COATED_GLASS.get());
         var belowBase = SynthesisedToolItem.getUpgradedProperties(belowThreshold);
         player.setItemInHand(InteractionHand.MAIN_HAND, belowThreshold);
         item.reloadComponent(player, level, belowThreshold);

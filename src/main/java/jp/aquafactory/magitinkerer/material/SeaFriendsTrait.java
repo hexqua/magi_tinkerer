@@ -14,7 +14,7 @@ import net.stln.magitech.feature.tool.trait.Trait;
 
 import java.awt.Color;
 
-final class SeaFriendsTrait extends Trait {
+public final class SeaFriendsTrait extends Trait {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, "sea_friends");
 
     @Override

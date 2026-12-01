@@ -19,12 +19,12 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 
-final class CoatedGlassTrait extends Trait {
+public final class CoatedGlassTrait extends Trait {
     private final ResourceLocation id;
     private final Color color;
     private final List<ToolPropertyCategory> boostedCategories;
 
-    CoatedGlassTrait(String path, Color color, ToolPropertyCategory... boostedCategories) {
+    public CoatedGlassTrait(String path, Color color, ToolPropertyCategory... boostedCategories) {
         this.id = ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, path);
         this.color = color;
         this.boostedCategories = List.of(boostedCategories);
