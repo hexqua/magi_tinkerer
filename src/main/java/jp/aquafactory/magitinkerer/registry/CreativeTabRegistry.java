@@ -14,21 +14,39 @@ public final class CreativeTabRegistry {
     static {
         CREATIVE_TABS.register("materials", () -> CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.magitinkerer.materials"))
-                .icon(ItemRegistry.DURUSIUM_INGOT::toStack)
-                .displayItems((parameters, output) -> {
-                    output.accept(ItemRegistry.DURUSIUM_INGOT.get());
-                    output.accept(ItemRegistry.MANEUVERING_COATED_GLASS.get());
-                    output.accept(ItemRegistry.MANEUVERING_COATED_GLASS_PANE.get());
-                    output.accept(ItemRegistry.RESTRAINT_COATED_GLASS.get());
-                    output.accept(ItemRegistry.RESTRAINT_COATED_GLASS_PANE.get());
-                    output.accept(ItemRegistry.MENDER_ITEM.get());
-                    output.accept(ItemRegistry.SIGNUM_THREAD.get());
-                    output.accept(ItemRegistry.SPATIAL_MIRROR.get());
-                    output.accept(ItemRegistry.DIMENSIONAL_MIRROR.get());
-                    output.accept(ItemRegistry.WRENCH.get());
-                    output.accept(ItemRegistry.BATTLE_WRENCH.get());
-                })
+                .icon(BlockRegistry.MENDER::toStack)
+                .displayItems(CreativeTabRegistry::displayItems)
                 .build());
+    }
+
+    private static void displayItems(CreativeModeTab.ItemDisplayParameters parameters, CreativeModeTab.Output output) {
+        addNormalBlocks(output);
+        addDevices(output);
+        addMaterialItems(output);
+        addTools(output);
+    }
+
+    private static void addNormalBlocks(CreativeModeTab.Output output) {
+        output.accept(BlockRegistry.MANEUVERING_COATED_GLASS.get());
+        output.accept(BlockRegistry.MANEUVERING_COATED_GLASS_PANE.get());
+        output.accept(BlockRegistry.RESTRAINT_COATED_GLASS.get());
+        output.accept(BlockRegistry.RESTRAINT_COATED_GLASS_PANE.get());
+    }
+
+    private static void addDevices(CreativeModeTab.Output output) {
+        output.accept(BlockRegistry.MENDER.get());
+    }
+
+    private static void addMaterialItems(CreativeModeTab.Output output) {
+        output.accept(ItemRegistry.DURUSIUM_INGOT.get());
+    }
+
+    private static void addTools(CreativeModeTab.Output output) {
+        output.accept(ItemRegistry.WRENCH.get());
+        output.accept(ItemRegistry.BATTLE_WRENCH.get());
+        output.accept(ItemRegistry.SIGNUM_THREAD.get());
+        output.accept(ItemRegistry.SPATIAL_MIRROR.get());
+        output.accept(ItemRegistry.DIMENSIONAL_MIRROR.get());
     }
 
     private CreativeTabRegistry() {
