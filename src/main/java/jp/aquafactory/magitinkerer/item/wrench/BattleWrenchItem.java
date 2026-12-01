@@ -1,5 +1,6 @@
 package jp.aquafactory.magitinkerer.item.wrench;
 
+import jp.aquafactory.magitinkerer.block.mender.MenderDisplayScale;
 import jp.aquafactory.magitinkerer.client.item.wrench.BattleWrenchRenderer;
 import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.core.BlockPos;
@@ -44,7 +45,7 @@ import java.util.function.Consumer;
 
 import static jp.aquafactory.magitinkerer.MagiTinkerer.MOD_ID;
 
-public final class BattleWrenchItem extends SwordItem implements GeoItem {
+public final class BattleWrenchItem extends SwordItem implements GeoItem, MenderDisplayScale {
     private static final int ENDER_DRAW_LEVEL = 2;
     private static final int DESCRIPTION_COLOR = 0xC0C0C0;
     private static final String DESCRIPTION = "item.magitinkerer.battle_wrench.desc_";
@@ -145,6 +146,11 @@ public final class BattleWrenchItem extends SwordItem implements GeoItem {
                         Component.translatable("block.magitinkerer.mana_durum_mender").withColor(manaColor))
                         .withColor(DESCRIPTION_COLOR),
                 Component.translatable("tooltip.item.magitinkerer.battle_wrench").withColor(0x808080)));
+    }
+
+    @Override
+    public float getMenderDisplayScale() {
+        return 0.375F;
     }
 
     @Override
