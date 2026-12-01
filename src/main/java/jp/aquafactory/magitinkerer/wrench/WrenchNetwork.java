@@ -1,6 +1,7 @@
 package jp.aquafactory.magitinkerer.wrench;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
+import jp.aquafactory.magitinkerer.wrench.client.BattleWrenchEffects;
 import jp.aquafactory.magitinkerer.wrench.client.WrenchOverlay;
 import jp.aquafactory.magitinkerer.wrench.client.WrenchRotationEffects;
 import net.minecraft.core.BlockPos;
@@ -29,11 +30,34 @@ final class WrenchNetwork {
         registrar.playToClient(RotationEffect.TYPE, RotationEffect.CODEC, (payload, context) ->
                 WrenchRotationEffects.show(payload.dimension(), payload.center(), payload.height(),
                         payload.start(), payload.quarter(), payload.halfTurn()));
+        registrar.playToClient(BurstEffect.TYPE, BurstEffect.CODEC,
+                (payload, context) -> BattleWrenchEffects.show(payload.dimension(), payload.center()));
     }
 
     static void sendRotation(ServerLevel level, RotationEffect effect) {
         Vec3 center = effect.center();
         PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 24, effect);
+    }
+
+    static void sendBurst(ServerLevel level, Vec3 center) {
+        PacketDistributor.sendToPlayersNear(level, null, center.x, center.y, center.z, 32,
+                new BurstEffect(level.dimension().location(), center));
+    }
+
+    private record BurstEffect(ResourceLocation dimension, Vec3 center) implements CustomPacketPayload {
+        private static final Type<BurstEffect> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(
+                MagiTinkerer.MOD_ID, "battle_wrench_burst"));
+        private static final StreamCodec<RegistryFriendlyByteBuf, BurstEffect> CODEC = StreamCodec.composite(
+                ResourceLocation.STREAM_CODEC, BurstEffect::dimension,
+                ByteBufCodecs.DOUBLE, effect -> effect.center.x,
+                ByteBufCodecs.DOUBLE, effect -> effect.center.y,
+                ByteBufCodecs.DOUBLE, effect -> effect.center.z,
+                (dimension, x, y, z) -> new BurstEffect(dimension, new Vec3(x, y, z)));
+
+        @Override
+        public @NotNull Type<BurstEffect> type() {
+            return TYPE;
+        }
     }
 
     record RotationEffect(ResourceLocation dimension, BlockPos root, int height, Direction start, Direction quarter,

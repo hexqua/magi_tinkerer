@@ -11,6 +11,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.phys.Vec3;
+import net.stln.magitech.content.entity.status.AttributeInit;
 import net.stln.magitech.content.item.tool.toolitem.SynthesisedToolGenerator;
 import net.stln.magitech.feature.element.Element;
 import net.stln.magitech.feature.magic.MagicPerformanceHelper;
@@ -37,6 +39,31 @@ final class MalumSoulhunterGameTest {
         helper.assertTrue(baseDrops > 0, "Soulhunter I should expose the soul on a lethal spell hit after a weapon swap");
         helper.assertTrue(bonusDrops == baseDrops + 3,
                 "Soulhunter IV should drop three more spirits than Soulhunter I, got " + baseDrops + " and " + bonusDrops);
+    }
+
+    static void verifyBattleWrench(GameTestHelper helper) {
+        checkBattleWrench(helper, 1, false);
+        checkBattleWrench(helper, 7, true);
+    }
+
+    private static void checkBattleWrench(GameTestHelper helper, float health, boolean magicKill) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        player.getData(MalumAttachmentTypes.PROGRESSION_DATA).obtainedEncyclopedia = true;
+        var wand = SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), ToolMaterials.SOULSTAINED_STEEL.get());
+        player.setItemInHand(InteractionHand.OFF_HAND, wand);
+        player.getAttribute(AttributeInit.SPELL_POWER).setBaseValue(2);
+        BattleWrenchGameTests.setMana(player, 10_000);
+        var target = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, new Vec3(2.5, 1, 2.6));
+        target.setHealth(health);
+        var bounds = target.getBoundingBox().inflate(1.0);
+
+        player.attack(target);
+        helper.assertTrue(target.isDeadOrDying() && BattleWrenchGameTests.wasBurst(target) == magicKill,
+                "The expected attack source should kill the target");
+        var spirits = helper.getLevel().getEntitiesOfClass(SpiritItemEntity.class, bounds);
+        helper.assertTrue(spirits.isEmpty() && BattleWrenchGameTests.mana(player) == 0,
+                "The wrench should fire without using the offhand wand's Soulhunter trait");
+        target.discard();
     }
 
     private static int harvest(GameTestHelper helper, Player player, ItemStack wand) {

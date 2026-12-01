@@ -3,6 +3,7 @@ package jp.aquafactory.magitinkerer.gametest;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.machine.ManaDurumMenderBlockEntity;
 import jp.aquafactory.magitinkerer.machine.MenderContent;
+import jp.aquafactory.magitinkerer.wrench.WrenchContent;
 import jp.aquafactory.magitinkerer.material.ToolMaterials;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -165,6 +166,23 @@ public final class MenderGameTests {
     private static ManaDurumMenderBlockEntity placeMender(GameTestHelper helper) {
         helper.setBlock(MENDER_POS, MenderContent.MENDER.get());
         return helper.getBlockEntity(MENDER_POS);
+    }
+
+    @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
+    public static void battleWrenchUsesTheStandardMenderRate(GameTestHelper helper) {
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        var mender = placeMender(helper);
+        var wrench = new ItemStack(WrenchContent.BATTLE_WRENCH.get());
+        wrench.setDamageValue(7);
+        var expected = wrench.copy();
+        mender.setMana(25_000);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+        helper.useBlock(MENDER_POS, player);
+        helper.assertTrue(player.getMainHandItem().isEmpty() && ItemStack.matches(mender.getItem(0), expected),
+                "The mender should accept a battle wrench by hand");
+        helper.succeedWhen(() -> helper.assertTrue(mender.getItem(0).getDamageValue() == 2
+                        && mender.getMana() == 0 && !mender.getItem(0).has(ComponentInit.BROKEN_COMPONENT),
+                "The mender should spend 25 kJ on five repair points without adding a broken flag"));
     }
 
     private static ItemStack makeWand(GameTestHelper helper, int damage) {

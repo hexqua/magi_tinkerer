@@ -4,8 +4,10 @@ import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.machine.MenderContent;
 import jp.aquafactory.magitinkerer.material.MaterialContent;
 import jp.aquafactory.magitinkerer.material.ToolMaterials;
+import jp.aquafactory.magitinkerer.wrench.BattleWrenchMagic;
 import jp.aquafactory.magitinkerer.wrench.WrenchContent;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.RegistrySetBuilder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
@@ -13,6 +15,9 @@ import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.tags.TagsProvider;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -21,6 +26,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.conditions.ItemExistsCondition;
 import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
+import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.stln.magitech.content.block.BlockInit;
@@ -44,6 +50,19 @@ public final class DataGenerators {
                 event.getExistingFileHelper()));
         generator.addProvider(event.includeServer(), new MachineBlockTags(output, event.getLookupProvider(),
                 event.getExistingFileHelper()));
+        var damageTypes = new DatapackBuiltinEntriesProvider(output, event.getLookupProvider(),
+                new RegistrySetBuilder().add(Registries.DAMAGE_TYPE,
+                        context -> context.register(BattleWrenchMagic.BURST, new DamageType("magitech_hollow", 0.5F))),
+                Set.of(MagiTinkerer.MOD_ID));
+        generator.addProvider(event.includeServer(), damageTypes);
+        generator.addProvider(event.includeServer(), new TagsProvider<DamageType>(output, Registries.DAMAGE_TYPE,
+                damageTypes.getRegistryProvider(), MagiTinkerer.MOD_ID, event.getExistingFileHelper()) {
+            @Override
+            protected void addTags(@NotNull HolderLookup.Provider lookup) {
+                tag(DamageTypeTags.BYPASSES_COOLDOWN).add(BattleWrenchMagic.BURST);
+                tag(Tags.DamageTypes.IS_MAGIC).add(BattleWrenchMagic.BURST);
+            }
+        });
         generator.addProvider(event.includeServer(), new LootTableProvider(output, Set.of(),
                 List.of(new LootTableProvider.SubProviderEntry(MaterialBlockLoot::new, LootContextParamSets.BLOCK)),
                 event.getLookupProvider()));
@@ -127,7 +146,8 @@ public final class DataGenerators {
         @Override
         protected void addTags(@NotNull HolderLookup.Provider registries) {
             tag(ToolMaterials.SOULSTAINED_STEEL_INGOTS).addOptional(ToolMaterials.SOULSTAINED_STEEL_INGOT);
-            tag(Tags.Items.TOOLS_WRENCH).add(WrenchContent.WRENCH.getKey());
+            tag(Tags.Items.TOOLS_WRENCH).add(WrenchContent.WRENCH.getKey(), WrenchContent.BATTLE_WRENCH.getKey());
+            tag(ItemTags.SWORDS).add(WrenchContent.BATTLE_WRENCH.getKey());
         }
     }
 }

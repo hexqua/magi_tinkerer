@@ -5,6 +5,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -42,23 +43,22 @@ final class WrenchRemoval {
                 return false;
             }
         }
-        // 下段以外は近傍更新で消えるので、破壊前に個別の保護判定も通す。
-        for (int i = 1; i < parts.size(); i++) {
-            WrenchStructure part = parts.get(i);
-            if (CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player,
-                    part.pos(), part.state()).isCanceled()) {
-                return false;
-            }
-        }
-        for (WrenchStructure part : parts) {
-            if (level.getBlockState(part.pos()) != part.state()) {
-                return false;
-            }
-        }
-
-        Removal removal = new Removal(player, level, root.pos(), root.state(), new ArrayList<>());
+        Removal removal = new Removal(player, level, parts, new ArrayList<>());
         ACTIVE.set(removal);
         try {
+            // 下段以外は近傍更新で消えるので、破壊前に個別の保護判定も通す。
+            for (int i = 1; i < parts.size(); i++) {
+                WrenchStructure part = parts.get(i);
+                if (CommonHooks.fireBlockBreak(level, player.gameMode.getGameModeForPlayer(), player,
+                        part.pos(), part.state()).isCanceled()) {
+                    return false;
+                }
+            }
+            for (WrenchStructure part : parts) {
+                if (level.getBlockState(part.pos()) != part.state()) {
+                    return false;
+                }
+            }
             if (!player.gameMode.destroyBlock(root.pos()) || level.getBlockState(root.pos()).is(block)) {
                 return false;
             }
@@ -78,26 +78,40 @@ final class WrenchRemoval {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void allowHarvest(PlayerEvent.HarvestCheck event) {
-        Removal removal = ACTIVE.get();
-        if (removal != null && event.getEntity() == removal.player() && event.getLevel() == removal.level()
-                && event.getPos().equals(removal.pos()) && event.getTargetBlock() == removal.state()) {
+        if (isRemoving(event.getEntity(), event.getLevel(), event.getPos(), event.getTargetBlock())) {
             event.setCanHarvest(true);
         }
+    }
+
+    static boolean isRemoving(LivingEntity player, BlockGetter level, BlockPos pos,
+                              BlockState state) {
+        Removal removal = ACTIVE.get();
+        return removal != null && player == removal.player() && level == removal.level()
+                && pos.equals(removal.root().pos()) && state == removal.root().state();
+    }
+
+    static boolean isRemovalPart(LivingEntity player, BlockGetter level, BlockPos pos, BlockState state) {
+        Removal removal = ACTIVE.get();
+        return removal != null && player == removal.player() && level == removal.level()
+                && removal.parts().stream().anyMatch(part -> pos.equals(part.pos()) && state == part.state());
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void collectBlockDrops(BlockDropsEvent event) {
         Removal removal = ACTIVE.get();
         if (removal != null && event.getBreaker() == removal.player() && event.getLevel() == removal.level()
-                && event.getPos().equals(removal.pos()) && event.getState() == removal.state()
-                && event.getTool().is(WrenchContent.WRENCH.get())) {
+                && event.getPos().equals(removal.root().pos()) && event.getState() == removal.root().state()
+                && WrenchContent.isMagiWrench(event.getTool())) {
             event.getDrops().forEach(entity -> removal.drops().add(new CapturedDrop(event, entity.getItem())));
             event.getDrops().clear();
         }
     }
 
-    private record Removal(ServerPlayer player, BlockGetter level, BlockPos pos, BlockState state,
+    private record Removal(ServerPlayer player, BlockGetter level, List<WrenchStructure> parts,
                            List<CapturedDrop> drops) {
+        WrenchStructure root() {
+            return parts.getFirst();
+        }
     }
 
     private record CapturedDrop(BlockDropsEvent event, ItemStack stack) {

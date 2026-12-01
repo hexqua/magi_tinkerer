@@ -49,6 +49,7 @@ public final class MaterialContent {
                     output.accept(TravelItemContent.SPATIAL_MIRROR.get());
                     output.accept(TravelItemContent.DIMENSIONAL_MIRROR.get());
                     output.accept(WrenchContent.WRENCH.get());
+                    output.accept(WrenchContent.BATTLE_WRENCH.get());
                 })
                 .build());
     }

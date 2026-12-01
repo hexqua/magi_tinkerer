@@ -18,7 +18,8 @@ public final class MagiWrenchItem extends TooltipTextItem {
     @Override
     public void appendHoverText(ItemStack stack, @NotNull TooltipContext context, List<Component> tooltip,
                                 @NotNull TooltipFlag flag) {
-        tooltip.add(Component.translatable("tooltip.hint.item.magitinkerer.magi_wrench").withColor(0xC0C0C0));
+        tooltip.add(Component.translatable("item.magitinkerer.magi_wrench.desc_1").withColor(0xC0C0C0));
+        tooltip.add(Component.translatable("item.magitinkerer.magi_wrench.desc_2").withColor(0xC0C0C0));
         super.appendHoverText(stack, context, tooltip, flag);
     }
 

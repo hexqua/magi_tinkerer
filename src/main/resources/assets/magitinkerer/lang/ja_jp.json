@@ -49,6 +49,7 @@
     "item.magitinkerer.spatial_distortion_mirror": "空間歪曲の手鏡",
     "item.magitinkerer.dimension_distortion_mirror": "次元歪曲の手鏡",
     "item.magitinkerer.magi_wrench": "魔技師のレンチ",
+    "item.magitinkerer.battle_wrench": "魔工兵のレンチ",
 
     "item.magitinkerer.common.magic_item.cool_down": "クールダウン中: %s",
     "item.magitinkerer.signum_thread.desc_1": "使用することで%sのスレッドページの機能を再現する",
@@ -59,6 +60,12 @@
     "item.magitinkerer.spatial_distortion_mirror.desc_3": "使用の際のマナは%sによるマナの供給が必要となる",
     "item.magitinkerer.dimension_distortion_mirror.desc_1": "使用することで%sのスレッドページの機能を再現する",
     "item.magitinkerer.dimension_distortion_mirror.desc_2": "使用の際のマナは%sによるマナの供給が必要となる",
+    "item.magitinkerer.magi_wrench.desc_1": "マナに関連する装置に使うと回転、スニークしながら使うと撤去して即座に回収できる",
+    "item.magitinkerer.magi_wrench.desc_2": "手に持っている間、マナリレーやマナノードのネットワークを視認できる",
+    "item.magitinkerer.battle_wrench.desc_1": "攻撃命中時にマナを%1$s消費して %2$s属性の魔力を炸裂させ%3$sダメージを追加で与える",
+    "item.magitinkerer.battle_wrench.desc_2": "性能は装備品及びポーションの効果によって変化する",
+    "item.magitinkerer.battle_wrench.desc_3": "工具として装置の操作やネットワーク視覚化機能を持つ",
+    "item.magitinkerer.battle_wrench.desc_4": "%1$sの特性を持ち、 %2$sで修繕可能",
 
     "tooltip.block.magitinkerer.maneuvering_coated_glass": "純粋さを失った、彼らの成れの果て。",
     "tooltip.block.magitinkerer.maneuvering_coated_glass_pane": "すぐそこにあるほどの薄い壁は、とてつもなく分厚い。",
@@ -72,8 +79,7 @@
     "tooltip.item.magitinkerer.spatial_distortion_mirror": "ポータルの小型版であれば、魔術のように扱えるはず。",
     "tooltip.item.magitinkerer.dimension_distortion_mirror": "空間だけでなく次元をも超える、愛しいあの人のために。",
     "tooltip.item.magitinkerer.magi_wrench": "今日も一日、ご安全に！",
-
-    "tooltip.hint.item.magitinkerer.magi_wrench": "マナに関連する装置に使うと回転、スニークしながら使うと撤去して即座に回収できる。",
+    "tooltip.item.magitinkerer.battle_wrench": "生活を豊かにするはずの技術は命を無慈悲に刈り取る装置と化す。",
 
     "message.magitinkerer.mana_durum_mender.unsupported": "%sは修繕できない！",
     "message.magitinkerer.signum_thread.denied_dimension": "このディメンションでは使用できない！",

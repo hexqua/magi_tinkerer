@@ -26,7 +26,7 @@ final class WrenchInteraction {
     public static void useTaggedWrench(PlayerInteractEvent.RightClickBlock event) {
         ItemStack stack = event.getItemStack();
         if (event.getUseItem() == TriState.FALSE || event.getUseBlock() == TriState.FALSE
-                || !stack.is(Tags.Items.TOOLS_WRENCH) || stack.is(WrenchContent.WRENCH.get())) {
+                || !stack.is(Tags.Items.TOOLS_WRENCH) || WrenchContent.isMagiWrench(stack)) {
             return;
         }
         var context = new UseOnContext(event.getEntity(), event.getHand(), event.getHitVec());
@@ -46,7 +46,7 @@ final class WrenchInteraction {
         var pos = context.getClickedPos();
         BlockState state = level.getBlockState(pos);
         boolean remove = player.isSecondaryUseActive();
-        if (!stack.is(WrenchContent.WRENCH.get())
+        if (!WrenchContent.isMagiWrench(stack)
                 && (remove || !BuiltInRegistries.BLOCK.getKey(state.getBlock()).getNamespace().equals(Magitech.MOD_ID))) {
             return InteractionResult.PASS;
         }

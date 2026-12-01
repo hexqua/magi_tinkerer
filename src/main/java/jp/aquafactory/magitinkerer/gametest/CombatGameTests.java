@@ -15,6 +15,7 @@ public final class CombatGameTests {
 
     @SubscribeEvent
     public static void register(RegisterGameTestsEvent event) {
+        event.register(BattleWrenchGameTests.class);
         if (ModList.get().isLoaded(MagiTinkerer.BETTER_COMBAT_MOD_ID)) {
             event.register(AttackGeometryGameTests.class);
             event.register(SlashVisualGameTests.class);

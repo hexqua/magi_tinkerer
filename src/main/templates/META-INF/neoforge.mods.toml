@@ -10,6 +10,9 @@ authors="Aquid"
 description='''An add-on that expands Magitech.'''
 
 [[mixins]]
+config="magitinkerer.wrench.mixins.json"
+
+[[mixins]]
 config="magitinkerer.bettercombat.mixins.json"
 requiredMods=["bettercombat"]
 
@@ -35,6 +38,12 @@ requiredMods=["malum"]
     modId="magitech"
     type="required"
     versionRange="[${magitech_version},)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies."${mod_id}"]]
+    modId="geckolib"
+    type="required"
     ordering="AFTER"
     side="BOTH"
 

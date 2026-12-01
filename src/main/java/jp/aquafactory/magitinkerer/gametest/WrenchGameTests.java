@@ -60,6 +60,67 @@ public final class WrenchGameTests {
     private static final BlockPos PLAYER = new BlockPos(8, 4, 6);
 
     @GameTest(template = "gametest/combat_geometry")
+    public static void creativeBattleWrenchDismantlesFurnaceAndRespectsBreakProtection(GameTestHelper helper) {
+        var player = player(helper);
+        player.setGameMode(GameType.CREATIVE);
+        var wrench = new ItemStack(WrenchContent.BATTLE_WRENCH.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+        var block = BlockInit.THERMAL_MANA_FURNACE.get();
+        placeFurnace(helper, player);
+        helper.assertTrue(!player.gameMode.destroyBlock(helper.absolutePos(MACHINE)),
+                "Normal creative block breaking should still be disabled while holding the battle wrench");
+
+        player.setShiftKeyDown(true);
+        var upper = MACHINE.above(2);
+        var protectedPos = helper.absolutePos(upper);
+        Consumer<BlockEvent.BreakEvent> protection = event -> {
+            if (event.getPlayer() == player && event.getPos().equals(protectedPos)) {
+                event.setCanceled(true);
+            }
+        };
+        NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, protection);
+        try {
+            helper.assertTrue(use(helper, player, upper, Direction.NORTH) == InteractionResult.FAIL,
+                    "Dismantling should fail when a furnace part is protected");
+            for (int i = 0; i < 3; i++) {
+                helper.assertBlockPresent(block, MACHINE.above(i));
+            }
+        } finally {
+            NeoForge.EVENT_BUS.unregister(protection);
+        }
+
+        helper.assertTrue(use(helper, player, upper, Direction.NORTH).consumesAction(),
+                "A creative player should be able to dismantle the furnace from its upper part");
+        for (int i = 0; i < 3; i++) {
+            helper.assertBlockPresent(Blocks.AIR, MACHINE.above(i));
+        }
+        helper.assertTrue(wrench.getDamageValue() == 0, "Dismantling should preserve durability");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/combat_geometry")
+    public static void battleWrenchRotatesAndDismantlesWithoutWear(GameTestHelper helper) {
+        var player = player(helper);
+        var wrench = new ItemStack(WrenchContent.BATTLE_WRENCH.get());
+        player.setItemInHand(InteractionHand.MAIN_HAND, wrench);
+        helper.assertTrue(wrench.is(Tags.Items.TOOLS_WRENCH) && WrenchContent.isHeld(player),
+                "The battle wrench should join the wrench tag and enable the network overlay");
+        helper.setBlock(MACHINE, Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
+        helper.assertTrue(use(helper, player, MACHINE, Direction.NORTH).consumesAction()
+                        && helper.getBlockState(MACHINE).getValue(BlockStateProperties.HORIZONTAL_FACING) == Direction.EAST,
+                "The battle wrench should rotate a supported vanilla furnace");
+        helper.setBlock(MACHINE, BlockInit.MANA_VESSEL.get());
+        player.setShiftKeyDown(true);
+        helper.assertTrue(use(helper, player, MACHINE, Direction.UP).consumesAction()
+                        && helper.getBlockState(MACHINE).isAir(),
+                "Sneak-use should dismantle the supported machine");
+        helper.assertTrue(wrench.getDamageValue() == 0, "Both tool actions should preserve durability");
+        helper.assertTrue(player.getInventory().contains(new ItemStack(BlockInit.MANA_VESSEL.get())),
+                "The dismantled vessel should go directly into the player's inventory");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/combat_geometry")
     public static void wrenchRotatesHorizontalAndDirectionalBlocks(GameTestHelper helper) {
         ServerPlayer player = player(helper);
         helper.setBlock(MACHINE, Blocks.FURNACE.defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
