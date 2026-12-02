@@ -63,20 +63,11 @@ public final class StaffBeltCast {
             return false;
         }
         InteractionHand hand = castingHand(player);
-        ItemStack staff = hand == null ? StaffBeltItem.storedStaff(belt) : player.getItemInHand(hand);
-        if (!StaffBeltItem.isStaff(staff) || staff.getCount() != 1) {
+        ItemStack staff = hand == null ? prepareStoredStaff(player, belt) : player.getItemInHand(hand);
+        if (staff.isEmpty() || (hand != null && !hasValidParts(staff))) {
             return false;
         }
         SpellCasterItem caster = (SpellCasterItem) staff.getItem();
-        if (ComponentHelper.getPartMaterials(staff).size() != caster.getToolType().parts().size()) {
-            return false;
-        }
-        if (hand == null && staff.getMaxDamage() == 0) {
-            // 組み立て直後に収納した杖には、通常のインベントリ tick による初期化が走っていない。
-            caster.reloadComponent(player, player.level(), staff);
-            // 初回は最大耐久が設定される前の値で破損を判定するため、設定後の値で更新する。
-            caster.reloadComponent(player, player.level(), staff);
-        }
         if (ComponentHelper.isBroken(staff)) {
             String message = hand == null ? "cant_cast_by_broken" : "cant_cast_by_broken_hand";
             player.displayClientMessage(Component.translatable(MESSAGE_PREFIX + message, staff.getHoverName())
@@ -122,6 +113,35 @@ public final class StaffBeltCast {
             finishUse(player, belt, null, staff);
             return true;
         });
+    }
+
+    public static ItemStack findUsableStoredStaff(Player player) {
+        ItemStack staff = prepareStoredStaff(player, findEquippedBelt(player));
+        return staff.getMaxDamage() > 0 && !ComponentHelper.isBroken(staff) ? staff : ItemStack.EMPTY;
+    }
+
+    private static ItemStack prepareStoredStaff(Player player, ItemStack belt) {
+        if (belt.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack staff = StaffBeltItem.storedStaff(belt);
+        if (!hasValidParts(staff)) {
+            return ItemStack.EMPTY;
+        }
+        if (staff.getMaxDamage() == 0) {
+            SpellCasterItem caster = (SpellCasterItem) staff.getItem();
+            // 組み立て直後に収納した杖には、通常のインベントリ tick による初期化が走っていない。
+            caster.reloadComponent(player, player.level(), staff);
+            // 初回は最大耐久が設定される前の値で破損を判定するため、設定後の値で更新する。
+            caster.reloadComponent(player, player.level(), staff);
+        }
+        return staff;
+    }
+
+    private static boolean hasValidParts(ItemStack staff) {
+        return StaffBeltItem.isStaff(staff) && staff.getCount() == 1
+                && ComponentHelper.getPartMaterials(staff).size()
+                == ((SpellCasterItem) staff.getItem()).getToolType().parts().size();
     }
 
     static boolean canUseBelt(ServerPlayer player) {

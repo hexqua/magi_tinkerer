@@ -250,7 +250,8 @@ public final class StaffBeltHeldCast {
 
     private static boolean withStaff(ServerPlayer player, @Nullable InteractionHand hand, ItemStack staff,
                                      BooleanSupplier action) {
-        return hand == null ? StaffBeltPerformance.withStaff(player, staff, action) : action.getAsBoolean();
+        return hand == null ? StaffBeltPerformance.withStaff(player, staff, action::getAsBoolean)
+                : action.getAsBoolean();
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

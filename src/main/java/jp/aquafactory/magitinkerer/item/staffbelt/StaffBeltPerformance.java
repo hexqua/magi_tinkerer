@@ -18,7 +18,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.BooleanSupplier;
+import java.util.function.Supplier;
 
 public final class StaffBeltPerformance {
     private static final ThreadLocal<Projection> ACTIVE = new ThreadLocal<>();
@@ -26,7 +26,7 @@ public final class StaffBeltPerformance {
     private StaffBeltPerformance() {
     }
 
-    public static boolean withStaff(Player player, ItemStack staff, BooleanSupplier action) {
+    public static <T> T withStaff(Player player, ItemStack staff, Supplier<T> action) {
         var caster = (SpellCasterItem) staff.getItem();
         var properties = caster.getAppliedProperties(player, player.level(), staff);
         var modifiers = new ArrayList<ItemAttributeModifiers.Entry>();
@@ -54,7 +54,7 @@ public final class StaffBeltPerformance {
         Projection previous = ACTIVE.get();
         ACTIVE.set(new Projection(player, staff, modifiers));
         try {
-            return action.getAsBoolean();
+            return action.get();
         } finally {
             if (previous == null) {
                 ACTIVE.remove();
