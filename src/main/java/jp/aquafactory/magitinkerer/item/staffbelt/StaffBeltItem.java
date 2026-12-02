@@ -11,6 +11,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemContainerContents;
+import net.stln.magitech.content.item.tool.toolitem.SpellCasterItem;
 import net.stln.magitech.content.item.tool.toolitem.StaffItem;
 import net.stln.magitech.content.item.tool.toolitem.SynthesisedToolItem;
 import net.stln.magitech.content.item.tool.toolitem.WandItem;
@@ -35,6 +36,12 @@ public final class StaffBeltItem extends TooltipTextItem {
 
     public static boolean isStaff(ItemStack stack) {
         return stack.getItem() instanceof WandItem || stack.getItem() instanceof StaffItem;
+    }
+
+    public static boolean isAssembledStaff(ItemStack stack) {
+        return isStaff(stack) && stack.getCount() == 1
+                && ComponentHelper.getPartMaterials(stack).size()
+                == ((SpellCasterItem) stack.getItem()).getToolType().parts().size();
     }
 
     public static ItemStack storedStaff(ItemStack belt) {

@@ -59,7 +59,7 @@ public final class StaffBeltCast {
         }
         InteractionHand hand = castingHand(player);
         ItemStack staff = hand == null ? prepareStoredStaff(player, belt) : player.getItemInHand(hand);
-        if (staff.isEmpty() || (hand != null && !hasValidParts(staff))) {
+        if (staff.isEmpty() || (hand != null && !StaffBeltItem.isAssembledStaff(staff))) {
             return false;
         }
         SpellCasterItem caster = (SpellCasterItem) staff.getItem();
@@ -120,7 +120,7 @@ public final class StaffBeltCast {
             return ItemStack.EMPTY;
         }
         ItemStack staff = StaffBeltItem.storedStaff(belt);
-        if (!hasValidParts(staff)) {
+        if (!StaffBeltItem.isAssembledStaff(staff)) {
             return ItemStack.EMPTY;
         }
         if (staff.getMaxDamage() == 0) {
@@ -131,12 +131,6 @@ public final class StaffBeltCast {
             caster.reloadComponent(player, player.level(), staff);
         }
         return staff;
-    }
-
-    private static boolean hasValidParts(ItemStack staff) {
-        return StaffBeltItem.isStaff(staff) && staff.getCount() == 1
-                && ComponentHelper.getPartMaterials(staff).size()
-                == ((SpellCasterItem) staff.getItem()).getToolType().parts().size();
     }
 
     static boolean canUseBelt(ServerPlayer player) {

@@ -1,6 +1,7 @@
 package jp.aquafactory.magitinkerer.item.staffbelt;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
+import jp.aquafactory.magitinkerer.client.item.staffbelt.FloatingStaffRenderer;
 import jp.aquafactory.magitinkerer.client.item.staffbelt.StaffBeltHeldCastEffects;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -40,6 +41,7 @@ public final class StaffBeltNetwork {
             var level = context.player().level();
             if (level.isClientSide && level.getEntity(effect.casterId()) instanceof Player caster
                     && !caster.isUsingItem() && StaffBeltItem.isStaff(effect.staff())) {
+                FloatingStaffRenderer.onInstantCast(caster);
                 StaffBeltPerformance.withStaff(caster, effect.staff(), () -> {
                     effect.spell().cast(level, caster, effect.staff(), null, false);
                     return true;
@@ -49,6 +51,9 @@ public final class StaffBeltNetwork {
         registrar.playToClient(HeldCastEffect.TYPE, HeldCastEffect.CODEC, (effect, context) -> {
             var level = context.player().level();
             if (level.isClientSide && level.getEntity(effect.casterId()) instanceof Player caster) {
+                if (effect.hand().isEmpty()) {
+                    FloatingStaffRenderer.onHeldCast(caster, effect.phase(), effect.spell().getConfig().hasCharge());
+                }
                 StaffBeltHeldCastEffects.play(caster, effect.phase(), effect.spell(), effect.staff(),
                         effect.hand().orElse(null));
             }
@@ -56,6 +61,7 @@ public final class StaffBeltNetwork {
         registrar.playToClient(HeldCastCancelEffect.TYPE, HeldCastCancelEffect.CODEC, (effect, context) -> {
             var level = context.player().level();
             if (level.isClientSide && level.getEntity(effect.casterId()) instanceof Player caster) {
+                FloatingStaffRenderer.onHeldCastCancelled(caster);
                 StaffBeltHeldCastEffects.stop(caster);
             }
         });
