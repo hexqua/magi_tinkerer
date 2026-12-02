@@ -120,12 +120,21 @@ public final class StaffBeltGameTests {
         var freshWand = makeWand();
         helper.assertTrue(freshWand.getMaxDamage() == 0, "The assembly fixture should be uninitialized");
         var belt = equipBelt(player, freshWand);
+        var beltSlots = CuriosApi.getCuriosInventory(player).orElseThrow().getStacksHandler("belt").orElseThrow();
+        if (beltSlots.getSlots() < 2) {
+            beltSlots.grow(1);
+        }
+        beltSlots.getStacks().setStackInSlot(0, ItemInit.TOOL_BELT.toStack());
+        beltSlots.getStacks().setStackInSlot(1, belt);
         equipSpell(player, spell);
         double initialPower = player.getAttributeValue(AttributeInit.SPELL_POWER);
         long initialMana = 100_000;
         BattleWrenchGameTests.setMana(player, initialMana);
 
-        helper.assertTrue(StaffBeltCast.tryCast(player), "An equipped belt should cast the selected instant spell");
+        helper.assertTrue(StaffBeltCast.findUsableStoredStaff(player).is(ItemInit.WAND.get()),
+                "The stored wand should be available to the HUD with a tool belt equipped");
+        helper.assertTrue(StaffBeltCast.tryCast(player),
+                "The staff belt should cast the selected instant spell with a tool belt equipped");
         var shots = helper.getLevel().getEntitiesOfClass(IgniscaEntity.class, player.getBoundingBox().inflate(2),
                 projectile -> projectile.getOwner() == player);
         helper.assertTrue(shots.size() == 1 && Math.abs(shots.getFirst().getDamage() - damage) < 0.001,

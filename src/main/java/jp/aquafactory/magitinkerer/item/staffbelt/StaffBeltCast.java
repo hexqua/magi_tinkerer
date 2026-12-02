@@ -11,7 +11,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.stln.magitech.Magitech;
-import net.stln.magitech.content.item.tool.ToolBeltItem;
 import net.stln.magitech.content.item.tool.toolitem.SpellCasterItem;
 import net.stln.magitech.data.DataAttachmentInit;
 import net.stln.magitech.feature.magic.spell.ISpell;
@@ -35,17 +34,13 @@ public final class StaffBeltCast {
         if (stacks == null) {
             return ItemStack.EMPTY;
         }
-        ItemStack first = ItemStack.EMPTY;
         for (int index = 0; index < stacks.getSlots(); index++) {
             ItemStack equipped = stacks.getStackInSlot(index);
-            if (equipped.getItem() instanceof ToolBeltItem) {
-                return ItemStack.EMPTY;
-            }
-            if (first.isEmpty() && equipped.is(ItemRegistry.ISOLATED_STAFF_CAST_BELT.get())) {
-                first = equipped;
+            if (equipped.is(ItemRegistry.ISOLATED_STAFF_CAST_BELT.get())) {
+                return equipped;
             }
         }
-        return first;
+        return ItemStack.EMPTY;
     }
 
     static @Nullable IDynamicStackHandler equippedBelts(Player player) {

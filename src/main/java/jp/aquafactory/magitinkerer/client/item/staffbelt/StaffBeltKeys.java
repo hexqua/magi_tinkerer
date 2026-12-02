@@ -13,13 +13,18 @@ import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.client.settings.KeyMappingLookup;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.stln.magitech.content.event.KeyMappingEvent;
+import net.stln.magitech.helper.CuriosHelper;
 import org.lwjgl.glfw.GLFW;
 
 public final class StaffBeltKeys {
     private static final KeyMapping CAST = new KeyMapping(StaffBeltItem.CAST_KEY, KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.magitinkerer");
+    // NeoForge の共有テーブルを参照し、修飾キーの優先を含めて実際の押下の配送先を判定する。
+    private static final KeyMappingLookup KEY_MAPPINGS = new KeyMappingLookup();
     private static HeldInput held;
 
     private StaffBeltKeys() {
@@ -59,10 +64,16 @@ public final class StaffBeltKeys {
         if (held == null && clicked && action == GLFW.GLFW_PRESS && CAST.isActiveAndMatches(key)
                 && minecraft.screen == null && minecraft.isWindowActive()
                 && minecraft.player != null && !minecraft.player.isUsingItem()
-                && !StaffBeltCast.findEquippedBelt(minecraft.player).isEmpty()) {
+                && !StaffBeltCast.findEquippedBelt(minecraft.player).isEmpty()
+                && !toolBeltTakesInput(minecraft.player, key)) {
             held = new HeldInput(key, minecraft.player);
             PacketDistributor.sendToServer(StaffBeltNetwork.CastRequest.INSTANCE);
         }
+    }
+
+    private static boolean toolBeltTakesInput(LocalPlayer player, InputConstants.Key key) {
+        return CuriosHelper.getToolBeltStack(player).isPresent()
+                && KEY_MAPPINGS.getAll(key).contains(KeyMappingEvent.TOOL_BELT.get());
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {
