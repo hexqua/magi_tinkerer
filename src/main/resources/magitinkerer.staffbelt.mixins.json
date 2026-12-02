@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "jp.aquafactory.magitinkerer.mixin.staffbelt",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "MagicPerformanceMixin",
+    "SynthesisedToolItemAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

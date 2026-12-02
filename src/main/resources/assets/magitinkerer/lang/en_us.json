@@ -73,6 +73,7 @@
     "item.magitinkerer.isolated_staff_cast_belt.desc_1": "(todo:翻訳)バンドルと同じように、 作成した杖や大杖を収納することができる",
     "item.magitinkerer.isolated_staff_cast_belt.desc_2": "(todo:翻訳)[%s]で収納した杖を用いて魔術を使用できる",
     "item.magitinkerer.isolated_staff_cast_belt.desc_3": "(todo:翻訳)手に杖を持っている時は 収納した杖ではなく手に持った杖を使用する",
+    "item.magitinkerer.isolated_staff_cast_belt.item_info": "(todo:翻訳)挿入中の杖: %1$s (%2$s/%3$s)",
 
     "tooltip.block.magitinkerer.maneuvering_coated_glass": "What became of them after they lost their purity.",
     "tooltip.block.magitinkerer.maneuvering_coated_glass_pane": "The wall looks paper-thin from here. It is impossibly thick.",
@@ -92,6 +93,9 @@
     "message.magitinkerer.mana_durum_mender.unsupported": "Cannot mend %s!",
     "message.magitinkerer.signum_thread.denied_dimension": "Cannot be used in this dimension!",
     "message.magitinkerer.spatial_distortion_mirror.different_dimension": "Your respawn point is in another dimension.",
+    "message.magitinkerer.isolated_staff_cast_belt.broken": "(todo:翻訳)ベルトに入れている%sが壊れた！",
+    "message.magitinkerer.isolated_staff_cast_belt.cant_cast_by_broken": "(todo:翻訳)ベルトの%sは壊れている...",
+    "message.magitinkerer.isolated_staff_cast_belt.cant_cast_by_broken_hand": "(todo:翻訳)%sは壊れている...",
 
     "subtitles.magitinkerer.wrench_rotate": "Wrench clicks"
 }

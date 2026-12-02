@@ -23,6 +23,7 @@ final class MaterialModelProvider extends BlockStateProvider {
         itemModels().basicItem(ItemRegistry.SIGNUM_THREAD.get());
         itemModels().basicItem(ItemRegistry.SPATIAL_MIRROR.get());
         itemModels().basicItem(ItemRegistry.DIMENSIONAL_MIRROR.get());
+        itemModels().basicItem(ItemRegistry.ISOLATED_STAFF_CAST_BELT.get());
         var wrenchId = ItemRegistry.WRENCH.getId();
         itemModels().withExistingParent(wrenchId.getPath(), mcLoc("item/handheld"))
                 .texture("layer0", wrenchId.withPrefix("item/"));

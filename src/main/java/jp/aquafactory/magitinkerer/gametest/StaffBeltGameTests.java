@@ -1,0 +1,248 @@
+package jp.aquafactory.magitinkerer.gametest;
+
+import com.mojang.authlib.GameProfile;
+import jp.aquafactory.magitinkerer.MagiTinkerer;
+import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltCast;
+import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltItem;
+import jp.aquafactory.magitinkerer.registry.ItemRegistry;
+import net.minecraft.ChatFormatting;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.SlotAccess;
+import net.minecraft.world.inventory.ClickAction;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.common.util.FakePlayer;
+import net.neoforged.neoforge.gametest.GameTestHolder;
+import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.stln.magitech.content.entity.magicentity.ignisca.IgniscaEntity;
+import net.stln.magitech.content.entity.status.AttributeInit;
+import net.stln.magitech.content.item.ItemInit;
+import net.stln.magitech.content.item.component.ComponentInit;
+import net.stln.magitech.content.item.component.SpellComponent;
+import net.stln.magitech.content.item.tool.toolitem.SynthesisedToolGenerator;
+import net.stln.magitech.content.item.tool.toolitem.WandItem;
+import net.stln.magitech.data.DataAttachmentInit;
+import net.stln.magitech.feature.magic.MagicPerformanceHelper;
+import net.stln.magitech.feature.magic.spell.ISpell;
+import net.stln.magitech.feature.magic.spell.SpellInit;
+import net.stln.magitech.feature.magic.spell.property.SpellPropertyInit;
+import net.stln.magitech.feature.tool.material.MaterialInit;
+import net.stln.magitech.feature.tool.tool_type.ToolTypeInit;
+import net.stln.magitech.helper.ComponentHelper;
+import org.jetbrains.annotations.NotNull;
+import top.theillusivec4.curios.api.CuriosApi;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
+
+@GameTestHolder(MagiTinkerer.MOD_ID)
+@PrefixGameTestTemplate(false)
+public final class StaffBeltGameTests {
+    private StaffBeltGameTests() {
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void storesOneStaffAndPreservesItsComponents(GameTestHelper helper) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        var item = ItemRegistry.ISOLATED_STAFF_CAST_BELT.get();
+        var belt = new ItemStack(item);
+        var staff = initializedWand(player);
+        staff.setDamageValue(3);
+        ComponentHelper.updateProgression(staff, 0, previous -> previous + 2);
+        ItemStack expected = staff.copy();
+        var inventory = new SimpleContainer(staff, belt);
+        var staffSlot = new Slot(inventory, 0, 0, 0);
+        var beltSlot = new Slot(inventory, 1, 0, 0);
+
+        helper.assertTrue(item.overrideStackedOnOther(belt, staffSlot, ClickAction.SECONDARY, player)
+                && staffSlot.getItem().isEmpty(), "The cursor belt should take one wand from the slot");
+        var extra = new ItemStack(ItemInit.STAFF.get());
+        item.overrideOtherStackedOnMe(belt, extra, beltSlot, ClickAction.SECONDARY, player, SlotAccess.NULL);
+        helper.assertTrue(extra.getCount() == 1 && ItemStack.matches(expected, StaffBeltItem.storedStaff(belt)),
+                "A second staff should leave both items untouched");
+
+        var registries = helper.getLevel().registryAccess();
+        ItemStack loaded = ItemStack.parse(registries, belt.save(registries)).orElseThrow();
+        item.overrideOtherStackedOnMe(loaded, ItemStack.EMPTY, beltSlot, ClickAction.SECONDARY, player, SlotAccess.NULL);
+        helper.assertTrue(ItemStack.matches(expected, StaffBeltItem.storedStaff(loaded)),
+                "A failed extraction should preserve the saved wand and all its components");
+        item.overrideOtherStackedOnMe(loaded, ItemStack.EMPTY, beltSlot, ClickAction.SECONDARY, player,
+                SlotAccess.forContainer(inventory, 0));
+        helper.assertTrue(ItemStack.matches(expected, staffSlot.getItem()) && StaffBeltItem.storedStaff(loaded).isEmpty(),
+                "The stored wand should be recovered intact");
+
+        var stone = new ItemStack(Items.STONE);
+        item.overrideOtherStackedOnMe(loaded, stone, beltSlot, ClickAction.SECONDARY, player, SlotAccess.NULL);
+        helper.assertTrue(stone.getCount() == 1 && StaffBeltItem.storedStaff(loaded).isEmpty(),
+                "A non-staff item should stay on the cursor");
+        item.overrideOtherStackedOnMe(loaded, extra, beltSlot, ClickAction.SECONDARY, player, SlotAccess.NULL);
+        helper.assertTrue(extra.isEmpty() && StaffBeltItem.storedStaff(loaded).is(ItemInit.STAFF.get()),
+                "A greatstaff on the cursor should fit an empty belt");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void storedCastUsesStaffPerformanceAndLeavesWrenchUntouched(GameTestHelper helper) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        var spell = SpellInit.IGNISCA.get();
+        var wand = initializedWand(player);
+        var wrench = player.getMainHandItem();
+        var originalTooltip = wrenchTooltip(player, wrench);
+        player.setItemInHand(InteractionHand.OFF_HAND, wand);
+        long cost = (long) (MagicPerformanceHelper.getEffectiveCost(player, wand, spell) * 1000L);
+        int cooldown = MagicPerformanceHelper.getEffectiveCooldown(player, wand, spell);
+        float damage = MagicPerformanceHelper.getOutgoingMagicDamage(player, wand, SpellPropertyInit.DAMAGE, spell);
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        var freshWand = makeWand();
+        helper.assertTrue(freshWand.getMaxDamage() == 0, "The assembly fixture should be uninitialized");
+        var belt = equipBelt(player, freshWand);
+        equipSpell(player, spell);
+        double initialPower = player.getAttributeValue(AttributeInit.SPELL_POWER);
+        long initialMana = 100_000;
+        BattleWrenchGameTests.setMana(player, initialMana);
+
+        helper.assertTrue(StaffBeltCast.tryCast(player), "An equipped belt should cast the selected instant spell");
+        var shots = helper.getLevel().getEntitiesOfClass(IgniscaEntity.class, player.getBoundingBox().inflate(2),
+                projectile -> projectile.getOwner() == player);
+        helper.assertTrue(shots.size() == 1 && Math.abs(shots.getFirst().getDamage() - damage) < 0.001,
+                "One projectile with the normal wand's damage should be created");
+        helper.assertTrue(BattleWrenchGameTests.mana(player) == initialMana - cost
+                        && player.getData(DataAttachmentInit.SPELL_COOLDOWNS).get(spell).length() == cooldown,
+                "Mana consumption and cooldown should match the held wand");
+        var used = StaffBeltItem.storedStaff(belt);
+        helper.assertTrue(used.getMaxDamage() == wand.getMaxDamage() && used.getDamageValue() == wand.getDamageValue() + 1
+                        && ComponentHelper.getProgression(used) == ComponentHelper.getProgression(wand) + 1,
+                "The belt should retain the wand's new damage and progression");
+        helper.assertTrue(player.getMainHandItem() == wrench && player.getOffhandItem().isEmpty()
+                        && player.getAttributeValue(AttributeInit.SPELL_POWER) == initialPower
+                        && wrenchTooltip(player, wrench).equals(originalTooltip),
+                "The cast should leave the hands, live attributes and wrench performance intact");
+        assertRejected(helper, player, belt, "cooldown");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void checksCastConditionsAndPrefersHeldWands(GameTestHelper helper) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        var belt = equipBelt(player, makeWand());
+        var wand = initializedWand(player);
+        var spell = SpellInit.IGNISCA.get();
+        equipSpell(player, spell);
+        assertRejected(helper, player, belt, "insufficient mana");
+        BattleWrenchGameTests.setMana(player, 100_000);
+        var threadbound = equipSpell(player, SpellInit.FULGENZA.get());
+        assertRejected(helper, player, belt, "charge spell");
+        threadbound.set(ComponentInit.SPELL_COMPONENT, new SpellComponent(List.of(spell), 0));
+
+        player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+        player.startUsingItem(InteractionHand.OFF_HAND);
+        helper.assertTrue(player.isUsingItem(), "The shield fixture should be in use");
+        assertRejected(helper, player, belt, "item in use");
+        player.stopUsingItem();
+
+        player.setItemInHand(InteractionHand.OFF_HAND, wand);
+        wand.set(ComponentInit.BROKEN_COMPONENT, true);
+        assertRejected(helper, player, belt, "broken held wand");
+        helper.assertTrue(wand.getDamageValue() == 0, "The broken held wand should retain its damage");
+        wand.set(ComponentInit.BROKEN_COMPONENT, false);
+        helper.assertTrue(StaffBeltCast.tryCast(player) && wand.getDamageValue() == 1
+                        && StaffBeltItem.storedStaff(belt).getDamageValue() == 0,
+                "The offhand wand should take priority over the belt");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void warnsWhenStoredWandBreaksAndRejectsBrokenWands(GameTestHelper helper) {
+        List<Component> actionBar = new ArrayList<>();
+        var player = new FakePlayer(helper.getLevel(), new GameProfile(UUID.randomUUID(), "staff-belt-break")) {
+            @Override
+            public void displayClientMessage(@NotNull Component message, boolean overlay) {
+                if (overlay) {
+                    actionBar.add(message);
+                }
+            }
+        };
+        player.setPos(helper.absoluteVec(new Vec3(2.5, 1, 1)));
+        var wand = initializedWand(player);
+        wand.setDamageValue(wand.getMaxDamage() - 2);
+        var belt = equipBelt(player, wand);
+        equipSpell(player, SpellInit.IGNISCA.get());
+        BattleWrenchGameTests.setMana(player, 100_000);
+
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The last point of durability should still allow one cast");
+        var broken = StaffBeltItem.storedStaff(belt);
+        helper.assertTrue(ComponentHelper.isBroken(broken) && broken.getDamageValue() == broken.getMaxDamage() - 1,
+                "The last cast should leave the wand at zero durability");
+        var name = wand.getHoverName();
+        String prefix = "message.magitinkerer.isolated_staff_cast_belt.";
+        var warning = Component.translatable(prefix + "broken", name).withStyle(ChatFormatting.YELLOW);
+        helper.assertTrue(actionBar.equals(List.of(warning)),
+                "Breaking the stored wand should display one yellow warning naming the wand");
+
+        assertRejected(helper, player, belt, "broken stored wand");
+        var beltError = Component.translatable(prefix + "cant_cast_by_broken", name).withColor(0xFF8080);
+        helper.assertTrue(actionBar.equals(List.of(warning, beltError)), "The next cast should display the belt error");
+
+        player.setItemInHand(InteractionHand.MAIN_HAND, broken);
+        assertRejected(helper, player, belt, "broken held wand");
+        var handError = Component.translatable(prefix + "cant_cast_by_broken_hand", name).withColor(0xFF8080);
+        helper.assertTrue(actionBar.equals(List.of(warning, beltError, handError)),
+                "A broken held wand should display the hand error");
+        helper.succeed();
+    }
+
+    private static ItemStack makeWand() {
+        return SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), MaterialInit.ALCHECRYSITE.get(),
+                MaterialInit.SNOW.get(), MaterialInit.IRON.get(), MaterialInit.IRON.get());
+    }
+
+    private static ItemStack initializedWand(FakePlayer player) {
+        var wand = makeWand();
+        var item = (WandItem) wand.getItem();
+        item.reloadComponent(player, player.level(), wand);
+        item.reloadComponent(player, player.level(), wand);
+        return wand;
+    }
+
+    private static ItemStack equipBelt(FakePlayer player, ItemStack staff) {
+        var belt = ItemRegistry.ISOLATED_STAFF_CAST_BELT.toStack();
+        belt.set(ItemRegistry.STORED_STAFF, ItemContainerContents.fromItems(List.of(staff)));
+        equip(player, "belt", belt);
+        return belt;
+    }
+
+    private static ItemStack equipSpell(FakePlayer player, ISpell spell) {
+        var threadbound = new ItemStack(ItemInit.ARCANE_ENGINEERING_COMPENDIUM.get());
+        threadbound.set(ComponentInit.SPELL_COMPONENT, new SpellComponent(List.of(spell), 0));
+        equip(player, "threadbound", threadbound);
+        return threadbound;
+    }
+
+    private static void equip(FakePlayer player, String slot, ItemStack stack) {
+        CuriosApi.getCuriosInventory(player).orElseThrow().getStacksHandler(slot).orElseThrow()
+                .getStacks().setStackInSlot(0, stack);
+    }
+
+    private static List<String> wrenchTooltip(FakePlayer player, ItemStack wrench) {
+        return wrench.getTooltipLines(Item.TooltipContext.EMPTY, player, TooltipFlag.NORMAL).stream()
+                .map(Component::getString).toList();
+    }
+
+    private static void assertRejected(GameTestHelper helper, FakePlayer player, ItemStack belt, String reason) {
+        long mana = BattleWrenchGameTests.mana(player);
+        ItemStack before = StaffBeltItem.storedStaff(belt);
+        helper.assertTrue(!StaffBeltCast.tryCast(player) && BattleWrenchGameTests.mana(player) == mana
+                        && ItemStack.matches(before, StaffBeltItem.storedStaff(belt)),
+                "A rejected cast should leave mana and the stored wand intact: " + reason);
+    }
+}

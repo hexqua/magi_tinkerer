@@ -8,6 +8,7 @@ import jp.aquafactory.magitinkerer.compat.malum.MalumSoulhunter;
 import jp.aquafactory.magitinkerer.compat.malum.network.SpellweavingNetwork;
 import jp.aquafactory.magitinkerer.config.ServerConfig;
 import jp.aquafactory.magitinkerer.datagen.DataGenerators;
+import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltNetwork;
 import jp.aquafactory.magitinkerer.item.travel.TravelEffects;
 import jp.aquafactory.magitinkerer.item.wrench.BattleWrenchItem;
 import jp.aquafactory.magitinkerer.item.wrench.WrenchNetwork;
@@ -41,6 +42,7 @@ public final class MagiTinkerer {
         modBus.addListener(ManaDurumMenderBlockEntity::registerCapabilities);
         ServerConfig.register(container);
         modBus.addListener(TravelEffects::register);
+        modBus.addListener(StaffBeltNetwork::register);
         modBus.addListener(WrenchNetwork::register);
         NeoForge.EVENT_BUS.addListener(BattleWrenchItem::addTooltip);
         modBus.addListener(DataGenerators::gatherData);

@@ -13,6 +13,9 @@ description='''An add-on that expands Magitech.'''
 config="magitinkerer.wrench.mixins.json"
 
 [[mixins]]
+config="magitinkerer.staffbelt.mixins.json"
+
+[[mixins]]
 config="magitinkerer.bettercombat.mixins.json"
 requiredMods=["bettercombat"]
 
@@ -43,6 +46,12 @@ requiredMods=["malum"]
 
 [[dependencies."${mod_id}"]]
     modId="geckolib"
+    type="required"
+    ordering="AFTER"
+    side="BOTH"
+
+[[dependencies."${mod_id}"]]
+    modId="curios"
     type="required"
     ordering="AFTER"
     side="BOTH"
