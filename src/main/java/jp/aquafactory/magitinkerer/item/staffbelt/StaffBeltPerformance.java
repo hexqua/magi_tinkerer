@@ -26,18 +26,27 @@ public final class StaffBeltPerformance {
     private StaffBeltPerformance() {
     }
 
-    static boolean withStaff(Player player, ItemStack staff, BooleanSupplier action) {
+    public static boolean withStaff(Player player, ItemStack staff, BooleanSupplier action) {
         var caster = (SpellCasterItem) staff.getItem();
         var properties = caster.getAppliedProperties(player, player.level(), staff);
         var modifiers = new ArrayList<ItemAttributeModifiers.Entry>();
         var toolType = MagitechRegistries.TOOL_TYPE.getKey(caster.getToolType());
         properties.getValues().forEach((property, value) -> {
-            if (property instanceof AttributeToolProperty<?> attributeProperty) {
-                var id = MagitechRegistries.TOOL_PROPERTY.getKey(property).withPrefix(toolType.getPath() + "_");
-                modifiers.add(new ItemAttributeModifiers.Entry(attributeProperty.getAttribute(properties),
-                        new AttributeModifier(id, attributeProperty.apply(properties), AttributeModifier.Operation.ADD_VALUE),
-                        EquipmentSlotGroup.MAINHAND));
+            if (!(property instanceof AttributeToolProperty<?> attributeProperty) || toolType == null || value == null) {
+                return;
             }
+            var propertyId = MagitechRegistries.TOOL_PROPERTY.getKey(property);
+            if (propertyId == null) {
+                return;
+            }
+            var attribute = attributeProperty.getAttribute(properties);
+            if (attribute == null || !attribute.isBound()) {
+                return;
+            }
+            var id = propertyId.withPrefix(toolType.getPath() + "_");
+            modifiers.add(new ItemAttributeModifiers.Entry(attribute,
+                    new AttributeModifier(id, attributeProperty.apply(properties), AttributeModifier.Operation.ADD_VALUE),
+                    EquipmentSlotGroup.MAINHAND));
         });
         TraitHelper.getTrait(staff).forEach(instance -> instance.trait()
                 .modifyAttribute(player, player.level(), staff, instance.level(), properties, modifiers));
@@ -74,7 +83,7 @@ public final class StaffBeltPerformance {
             }
         }
         for (var entry : projection.modifiers()) {
-            if (entry.attribute().equals(attribute)) {
+            if (entry != null && attribute.equals(entry.attribute()) && entry.modifier() != null) {
                 effective.addOrUpdateTransientModifier(entry.modifier());
             }
         }

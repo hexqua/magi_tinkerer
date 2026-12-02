@@ -143,6 +143,7 @@ dependencies {
     localRuntime "maven.modrinth:curios:${curios_modrinth_version_id}"
     compileOnly "maven.modrinth:curios:${curios_modrinth_version_id}"
     localRuntime "maven.modrinth:playeranimator:${playeranimator_modrinth_version_id}"
+    compileOnly "maven.modrinth:playeranimator:${playeranimator_modrinth_version_id}"
     localRuntime "maven.modrinth:terrablender:${terrablender_modrinth_version_id}"
 
     // 全開発構成で共通の QoL MOD とその前提 MOD。

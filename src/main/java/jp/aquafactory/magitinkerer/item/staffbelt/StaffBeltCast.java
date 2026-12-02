@@ -10,13 +10,16 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
+import net.stln.magitech.Magitech;
 import net.stln.magitech.content.item.tool.ToolBeltItem;
 import net.stln.magitech.content.item.tool.toolitem.SpellCasterItem;
 import net.stln.magitech.data.DataAttachmentInit;
 import net.stln.magitech.feature.magic.spell.ISpell;
+import net.stln.magitech.feature.magic.spell.Spell;
 import net.stln.magitech.feature.tool.trait.TraitHelper;
 import net.stln.magitech.helper.ComponentHelper;
 import net.stln.magitech.helper.CuriosHelper;
+import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
 
 public final class StaffBeltCast {
@@ -49,8 +52,7 @@ public final class StaffBeltCast {
     }
 
     public static boolean tryCast(ServerPlayer player) {
-        if (!player.isAlive() || player.isSpectator() || player.isUsingItem()
-                || player.containerMenu != player.inventoryMenu
+        if (!canUseBelt(player) || StaffBeltCharge.isCharging(player)
                 || player.getData(DataAttachmentInit.SPELL_CHARGE).charge().remaining() > 0) {
             return false;
         }
@@ -58,8 +60,7 @@ public final class StaffBeltCast {
         if (belt.isEmpty()) {
             return false;
         }
-        InteractionHand hand = StaffBeltItem.isStaff(player.getMainHandItem()) ? InteractionHand.MAIN_HAND
-                : StaffBeltItem.isStaff(player.getOffhandItem()) ? InteractionHand.OFF_HAND : null;
+        InteractionHand hand = castingHand(player);
         ItemStack staff = hand == null ? StaffBeltItem.storedStaff(belt) : player.getItemInHand(hand);
         if (!StaffBeltItem.isStaff(staff) || staff.getCount() != 1) {
             return false;
@@ -93,8 +94,12 @@ public final class StaffBeltCast {
             return false;
         }
         ISpell spell = spells.getSelectedSpell();
-        if (spell.getConfig().continuous() || spell.getConfig().hasCharge()) {
+        if (spell.getConfig().continuous()) {
             return false;
+        }
+        if (spell.getConfig().hasCharge()) {
+            return spell instanceof Spell chargeSpell && Magitech.MOD_ID.equals(spell.getId().getNamespace())
+                    && StaffBeltCharge.start(player, belt, hand, staff, threadbound, spells.selected(), chargeSpell);
         }
         if (hand != null) {
             return caster.use(player.level(), player, hand).getResult().consumesAction();
@@ -109,17 +114,35 @@ public final class StaffBeltCast {
             PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
                     new StaffBeltNetwork.CastEffect(player.getId(), spell, staff.copy()));
             spell.cast(level, player, staff, null, false);
-            var properties = caster.getAppliedProperties(player, level, staff);
-            TraitHelper.getTrait(staff).forEach(instance -> instance.trait()
-                    .onCastSpell(player, level, staff, instance.level(), properties));
-            ((SynthesisedToolItemAccessor) caster).magitinkerer$damage(staff, player, level);
-            player.awardStat(Stats.ITEM_USED.get(caster));
+            finishUse(player, belt, null, staff);
+            return true;
+        });
+    }
+
+    static boolean canUseBelt(ServerPlayer player) {
+        return player.isAlive() && !player.isSpectator() && !player.isUsingItem()
+                && player.containerMenu == player.inventoryMenu;
+    }
+
+    static @Nullable InteractionHand castingHand(Player player) {
+        return StaffBeltItem.isStaff(player.getMainHandItem()) ? InteractionHand.MAIN_HAND
+                : StaffBeltItem.isStaff(player.getOffhandItem()) ? InteractionHand.OFF_HAND : null;
+    }
+
+    static void finishUse(ServerPlayer player, ItemStack belt, @Nullable InteractionHand hand, ItemStack staff) {
+        var caster = (SpellCasterItem) staff.getItem();
+        var level = player.serverLevel();
+        var properties = caster.getAppliedProperties(player, level, staff);
+        TraitHelper.getTrait(staff).forEach(instance -> instance.trait()
+                .onCastSpell(player, level, staff, instance.level(), properties));
+        ((SynthesisedToolItemAccessor) caster).magitinkerer$damage(staff, player, level);
+        player.awardStat(Stats.ITEM_USED.get(caster));
+        if (hand == null) {
             StaffBeltItem.store(belt, staff);
             if (ComponentHelper.isBroken(staff)) {
                 player.displayClientMessage(Component.translatable(MESSAGE_PREFIX + "broken", staff.getHoverName())
                         .withStyle(ChatFormatting.YELLOW), true);
             }
-            return true;
-        });
+        }
     }
 }

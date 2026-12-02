@@ -3,7 +3,9 @@
   "package": "jp.aquafactory.magitinkerer.mixin.staffbelt",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "EntityChargeTickMixin",
     "MagicPerformanceMixin",
+    "SpellEffectsAccessor",
     "SynthesisedToolItemAccessor"
   ],
   "injectors": {
