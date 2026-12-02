@@ -80,5 +80,22 @@ final class InfusionAltarRecipes {
                 ),
                 null
         );
+
+        output.accept(
+                ItemRegistry.ISOLATED_STAFF_CAST_BELT.getId().withPrefix("infusion/"),
+                new InfusionRecipe(
+                        "",
+                        SizedIngredient.of(ItemInit.FLUXIUM_INGOT.get(), 4),
+                        List.of(
+                                SizedIngredient.of(Items.LEATHER, 4),
+                                SizedIngredient.of(ItemInit.HIGH_PURITY_FLUORITE.get(), 8),
+                                SizedIngredient.of(ItemInit.MAGIC_CRYSTAL.get(), 8),
+                                SizedIngredient.of(ItemInit.TREMOR_CRYSTAL.get(), 4)
+                        ),
+                        500_000,
+                        ItemRegistry.ISOLATED_STAFF_CAST_BELT.toStack(1)
+                ),
+                null
+        );
     }
 }
