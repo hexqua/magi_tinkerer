@@ -97,9 +97,13 @@ public final class StaffBeltCast {
         }
         ISpell spell = spells.getSelectedSpell();
         var config = spell.getConfig();
+        if (config.continuous() && config.hasCharge()) {
+            player.displayClientMessage(Component.translatable(MESSAGE_PREFIX + "not_support_spell", spell.getName())
+                    .withColor(StaffBeltItem.BROKEN_COLOR), true);
+            return false;
+        }
         if (config.continuous() || config.hasCharge()) {
-            return !(config.continuous() && config.hasCharge()) && spell instanceof Spell heldSpell
-                    && Magitech.MOD_ID.equals(spell.getId().getNamespace())
+            return spell instanceof Spell heldSpell && Magitech.MOD_ID.equals(spell.getId().getNamespace())
                     && StaffBeltHeldCast.start(player, belt, hand, staff, threadbound, spells.selected(), heldSpell);
         }
         if (hand != null) {

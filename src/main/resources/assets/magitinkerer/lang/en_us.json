@@ -96,6 +96,7 @@
     "message.magitinkerer.isolated_staff_cast_belt.broken": "(todo:翻訳)ベルトに入れている%sが壊れた！",
     "message.magitinkerer.isolated_staff_cast_belt.cant_cast_by_broken": "(todo:翻訳)ベルトの%sは壊れている...",
     "message.magitinkerer.isolated_staff_cast_belt.cant_cast_by_broken_hand": "(todo:翻訳)%sは壊れている...",
+    "message.magitinkerer.isolated_staff_cast_belt.not_support_spell": "(todo:翻訳)%sの詠唱タイプはベルトからの詠唱には対応していない...",
 
     "subtitles.magitinkerer.wrench_rotate": "Wrench clicks"
 }
