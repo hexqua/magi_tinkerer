@@ -1,5 +1,8 @@
 {
     "itemGroup.magitinkerer.materials": "Magi Tinkerer",
+    "key.categories.magitinkerer": "Magi Tinkerer",
+    "key.magitinkerer.cast_from_belt": "Cast from Isolated Staff-cast Belt",
+
     "material.magitinkerer.prismarine_crystal": "Prismarine Crystal",
     "material.magitinkerer.soulstained_steel":  "Soulstained Steel",
     "material.magitinkerer.durusium":  "Durusium",
@@ -50,6 +53,7 @@
     "item.magitinkerer.dimension_distortion_mirror": "Pocket Mirror of Dimensional Distortion",
     "item.magitinkerer.magi_wrench": "Magi-Engineer's Wrench",
     "item.magitinkerer.battle_wrench": "Magi-Sapper's Wrench",
+    "item.magitinkerer.isolated_staff_cast_belt": "Isolated Staff-cast Belt",
 
     "item.magitinkerer.common.magic_item.cool_down": "On cooldown: %s",
     "item.magitinkerer.signum_thread.desc_1": "Reproduces the effect of the %s Thread Page when used.",
@@ -66,6 +70,9 @@
     "item.magitinkerer.battle_wrench.desc_2": "Its performance varies with equipment and potion effects.",
     "item.magitinkerer.battle_wrench.desc_3": "Can be used as a tool to operate devices and visualize networks.",
     "item.magitinkerer.battle_wrench.desc_4": "Has the %1$s trait and can be repaired in a %2$s.",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_1": "(todo:翻訳)バンドルと同じように、 作成した杖や大杖を収納することができる",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_2": "(todo:翻訳)[%s]で収納した杖を用いて魔術を使用できる",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_3": "(todo:翻訳)手に杖を持っている時は 収納した杖ではなく手に持った杖を使用する",
 
     "tooltip.block.magitinkerer.maneuvering_coated_glass": "What became of them after they lost their purity.",
     "tooltip.block.magitinkerer.maneuvering_coated_glass_pane": "The wall looks paper-thin from here. It is impossibly thick.",
@@ -80,6 +87,7 @@
     "tooltip.item.magitinkerer.dimension_distortion_mirror": "Across space and between dimensions, for the one I love.",
     "tooltip.item.magitinkerer.magi_wrench": "Stay safe out there!",
     "tooltip.item.magitinkerer.battle_wrench": "Technology meant to improve lives becomes a device that mercilessly reaps them.",
+    "tooltip.item.magitinkerer.isolated_staff_cast_belt": "(todo:翻訳)魔術師たるもの、如何なる時も備えておくべきだよ。",
 
     "message.magitinkerer.mana_durum_mender.unsupported": "Cannot mend %s!",
     "message.magitinkerer.signum_thread.denied_dimension": "Cannot be used in this dimension!",

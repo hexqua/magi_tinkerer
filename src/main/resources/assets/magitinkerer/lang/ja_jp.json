@@ -1,5 +1,8 @@
 {
     "itemGroup.magitinkerer.materials": "Magi Tinkerer",
+    "key.categories.magitinkerer": "Magi Tinkerer",
+    "key.magitinkerer.cast_from_belt": "独立詠唱杖のベルトから詠唱",
+
     "material.magitinkerer.prismarine_crystal":  "プリズマリンクリスタル",
     "material.magitinkerer.soulstained_steel":  "魂染みの鋼",
     "material.magitinkerer.durusium":  "デュラシウム",
@@ -50,6 +53,7 @@
     "item.magitinkerer.dimension_distortion_mirror": "次元歪曲の手鏡",
     "item.magitinkerer.magi_wrench": "魔技師のレンチ",
     "item.magitinkerer.battle_wrench": "魔工兵のレンチ",
+    "item.magitinkerer.isolated_staff_cast_belt": "独立詠唱杖のベルト",
 
     "item.magitinkerer.common.magic_item.cool_down": "クールダウン中: %s",
     "item.magitinkerer.signum_thread.desc_1": "使用することで%sのスレッドページの機能を再現する",
@@ -66,6 +70,9 @@
     "item.magitinkerer.battle_wrench.desc_2": "性能は装備品及びポーションの効果によって変化する",
     "item.magitinkerer.battle_wrench.desc_3": "工具として装置の操作やネットワーク視覚化機能を持つ",
     "item.magitinkerer.battle_wrench.desc_4": "%1$sの特性を持ち、 %2$sで修繕可能",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_1": "バンドルと同じように、 作成した杖や大杖を収納することができる",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_2": "[%s]で収納した杖を用いて魔術を使用できる",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_3": "手に杖を持っている時は 収納した杖ではなく手に持った杖を使用する",
 
     "tooltip.block.magitinkerer.maneuvering_coated_glass": "純粋さを失った、彼らの成れの果て。",
     "tooltip.block.magitinkerer.maneuvering_coated_glass_pane": "すぐそこにあるほどの薄い壁は、とてつもなく分厚い。",
@@ -80,6 +87,7 @@
     "tooltip.item.magitinkerer.dimension_distortion_mirror": "空間だけでなく次元をも超える、愛しいあの人のために。",
     "tooltip.item.magitinkerer.magi_wrench": "今日も一日、ご安全に！",
     "tooltip.item.magitinkerer.battle_wrench": "生活を豊かにするはずの技術は命を無慈悲に刈り取る装置と化す。",
+    "tooltip.item.magitinkerer.isolated_staff_cast_belt": "魔術師たるもの、如何なる時も備えておくべきだよ。",
 
     "message.magitinkerer.mana_durum_mender.unsupported": "%sは修繕できない！",
     "message.magitinkerer.signum_thread.denied_dimension": "このディメンションでは使用できない！",
