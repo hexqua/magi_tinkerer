@@ -5,6 +5,7 @@
   "mixins": [
     "EntityChargeTickMixin",
     "MagicPerformanceMixin",
+    "ServerPlayerDropMixin",
     "SpellEffectsAccessor",
     "SynthesisedToolItemAccessor"
   ],

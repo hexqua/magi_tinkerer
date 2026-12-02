@@ -3,7 +3,7 @@ package jp.aquafactory.magitinkerer.gametest;
 import com.mojang.authlib.GameProfile;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltCast;
-import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltCharge;
+import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltHeldCast;
 import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltItem;
 import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
@@ -16,6 +16,7 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -256,7 +257,7 @@ public final class StaffBeltGameTests {
                 "Charging should not spend mana, damage a target or use durability");
         tickCharge(player);
         tickCharge(player);
-        StaffBeltCharge.cancel(player);
+        StaffBeltHeldCast.cancel(player);
 
         var used = held ? wand : StaffBeltItem.storedStaff(belt);
         helper.assertTrue(used.getDamageValue() == 1 && ComponentHelper.getProgression(used) == progression + 1,
@@ -282,7 +283,7 @@ public final class StaffBeltGameTests {
 
         helper.assertTrue(StaffBeltCast.tryCast(player), "The release-cancellation fixture should start");
         advanceToRelease(player);
-        StaffBeltCharge.cancel(player);
+        StaffBeltHeldCast.cancel(player);
         assertChargeCancelled(helper, player, belt, original, 700_000, "key release");
 
         helper.assertTrue(StaffBeltCast.tryCast(player), "A new charge should start after cancellation");
@@ -356,12 +357,12 @@ public final class StaffBeltGameTests {
         try {
             helper.assertTrue(StaffBeltCast.tryCast(player) && pitches.equals(List.of(fastSpeed)),
                     "A fast held wand should play the charge sound at the start using its charge speed as pitch");
-            StaffBeltCharge.cancel(player);
+            StaffBeltHeldCast.cancel(player);
             player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
             pitches.clear();
             helper.assertTrue(StaffBeltCast.tryCast(player) && pitches.equals(List.of(fastSpeed)),
                     "A fast stored wand should play the same sound when the charge starts");
-            StaffBeltCharge.cancel(player);
+            StaffBeltHeldCast.cancel(player);
 
             speed.addTransientModifier(new AttributeModifier(
                     ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, "test_slow_charge_sound"),
@@ -370,7 +371,7 @@ public final class StaffBeltGameTests {
             pitches.clear();
             helper.assertTrue(StaffBeltCast.tryCast(player) && pitches.isEmpty(),
                     "A slow wand should delay the sound instead of playing it at the start");
-            StaffBeltCharge.cancel(player);
+            StaffBeltHeldCast.cancel(player);
             for (int tick = 0; tick < baseDuration; tick++) {
                 tickCharge(player);
             }
@@ -381,10 +382,187 @@ public final class StaffBeltGameTests {
             tickCharge(player);
             helper.assertTrue(pitches.size() == 1, "Completing the spell should not play the charge sound again");
         } finally {
-            StaffBeltCharge.cancel(player);
+            StaffBeltHeldCast.cancel(player);
             NeoForge.EVENT_BUS.unregister(listener);
         }
         helper.succeed();
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void continuousOnlyAppliesPaidTicksAndSettlesAtEnd(GameTestHelper helper) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        var wand = initializedWand(player);
+        var spell = SpellInit.SYLLAEZE.get();
+        var belt = equipBelt(player, wand);
+        equipSpell(player, spell);
+        chargeMana(player);
+        player.setItemInHand(InteractionHand.OFF_HAND, wand);
+        long initial = (long) (MagicPerformanceHelper.getEffectiveCost(player, wand, spell) * 1000L);
+        long perTick = (long) (MagicPerformanceHelper.getEffectiveContinuousCost(player, wand, spell) * 1000L);
+        int cooldown = MagicPerformanceHelper.getEffectiveCooldown(player, wand, spell);
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+
+        BattleWrenchGameTests.setMana(player, initial + perTick - 1);
+        player.setDeltaMovement(Vec3.ZERO);
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The spell can start pending its first tick");
+        tickCharge(player);
+        helper.assertTrue(player.getDeltaMovement().equals(Vec3.ZERO)
+                        && BattleWrenchGameTests.mana(player) == initial + perTick - 1
+                        && !player.getData(DataAttachmentInit.SPELL_COOLDOWNS).isCooldown(spell)
+                        && ItemStack.matches(wand, StaffBeltItem.storedStaff(belt)),
+                "A first tick that cannot pay both costs should have no effects or consumption");
+
+        BattleWrenchGameTests.setMana(player, initial + 2 * perTick);
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The spell should start with enough mana");
+        StaffBeltHeldCast.cancel(player);
+        helper.assertTrue(BattleWrenchGameTests.mana(player) == initial + 2 * perTick
+                        && !player.getData(DataAttachmentInit.SPELL_COOLDOWNS).isCooldown(spell)
+                        && ItemStack.matches(wand, StaffBeltItem.storedStaff(belt)),
+                "Releasing before the first tick should spend nothing");
+
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The movement spell should start again");
+        tickCharge(player);
+        helper.assertTrue(BattleWrenchGameTests.mana(player) == perTick && player.getDeltaMovement().lengthSqr() > 0
+                        && !player.isUsingItem()
+                        && player.getData(DataAttachmentInit.SPELL_CHARGE).spell().isEmpty(),
+                "The first paid tick should spend both costs and apply movement without vanilla use or a charge gauge");
+        tickCharge(player);
+        helper.assertTrue(BattleWrenchGameTests.mana(player) == 0
+                        && ItemStack.matches(wand, StaffBeltItem.storedStaff(belt)),
+                "The next tick should use only its running cost and defer wear");
+        player.setDeltaMovement(Vec3.ZERO);
+        tickCharge(player);
+        StaffBeltHeldCast.cancel(player);
+        var used = StaffBeltItem.storedStaff(belt);
+        helper.assertTrue(player.getDeltaMovement().equals(Vec3.ZERO)
+                        && player.getData(DataAttachmentInit.SPELL_COOLDOWNS).get(spell).length() == cooldown
+                        && used.getDamageValue() == 1
+                        && ComponentHelper.getProgression(used) == ComponentHelper.getProgression(wand) + 1,
+                "Mana exhaustion should prevent another effect and settle wear, progression and cooldown once");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void continuousSprayBreaksLastDurabilityOnlyOnRelease(GameTestHelper helper) {
+        verifyLastDurabilityOnRelease(helper, false);
+        verifyLastDurabilityOnRelease(helper, true);
+        helper.succeed();
+    }
+
+    private static void verifyLastDurabilityOnRelease(GameTestHelper helper, boolean held) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        var wand = initializedWand(player);
+        wand.setDamageValue(wand.getMaxDamage() - 2);
+        var belt = equipBelt(player, held ? ItemStack.EMPTY : wand);
+        if (held) {
+            player.setItemInHand(InteractionHand.OFF_HAND, wand);
+        }
+        var target = BattleWrenchGameTests.cow(helper, 2.5, 2.6);
+        equipSpell(player, SpellInit.FLUVALEN.get());
+        chargeMana(player);
+
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The spray should start with one durability left");
+        tickCharge(player);
+        long manaAfterFirst = BattleWrenchGameTests.mana(player);
+        tickCharge(player);
+        var during = held ? wand : StaffBeltItem.storedStaff(belt);
+        helper.assertTrue(target.getHealth() < 40 && BattleWrenchGameTests.mana(player) < manaAfterFirst
+                        && !ComponentHelper.isBroken(during) && during.getDamageValue() == wand.getMaxDamage() - 2,
+                "A spray should hit and continue while the last durability is still deferred");
+        StaffBeltHeldCast.cancel(player);
+        var after = held ? wand : StaffBeltItem.storedStaff(belt);
+        helper.assertTrue(ComponentHelper.isBroken(after) && after.getDamageValue() == wand.getMaxDamage() - 1,
+                "Only ending the spray should break the wand");
+        target.discard();
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void continuousSettlesTheOriginalWandAfterHandAndHotbarSwaps(GameTestHelper helper) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        equipBelt(player, ItemStack.EMPTY);
+        var spell = SpellInit.SYLLAEZE.get();
+        equipSpell(player, spell);
+        var wand = initializedWand(player);
+        var other = initializedWand(player);
+        chargeMana(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        player.getInventory().setItem(1, other);
+
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The held wand should start a continuous spell");
+        tickCharge(player);
+        player.getInventory().selected = 1;
+        tickCharge(player);
+        helper.assertTrue(wand.getDamageValue() == 1 && other.getDamageValue() == 0,
+                "A hotbar switch should charge only the wand in the original slot");
+        player.getData(DataAttachmentInit.SPELL_COOLDOWNS).update(spell, 0);
+        player.getData(DataAttachmentInit.SPELL_COOLDOWNS).tick();
+
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The other wand should start after the cooldown");
+        tickCharge(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        player.setItemInHand(InteractionHand.OFF_HAND, other);
+        tickCharge(player);
+        helper.assertTrue(other.getDamageValue() == 1 && wand.getDamageValue() == 1,
+                "A hand swap should still settle the original wand once");
+        player.getData(DataAttachmentInit.SPELL_COOLDOWNS).update(spell, 0);
+        player.getData(DataAttachmentInit.SPELL_COOLDOWNS).tick();
+
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The offhand wand should start again");
+        tickCharge(player);
+        var replacement = other.copy();
+        player.setItemInHand(InteractionHand.OFF_HAND, replacement);
+        tickCharge(player);
+        helper.assertTrue(other.getDamageValue() == 1 && replacement.getDamageValue() == 1
+                        && player.getData(DataAttachmentInit.SPELL_COOLDOWNS).isCooldown(spell),
+                "A direct replacement should still apply cooldown and leave both stacks untouched");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void continuousSettlesBeforeDroppingTheSourceWand(GameTestHelper helper) {
+        verifySettledDrop(helper, false);
+        verifySettledDrop(helper, true);
+
+        var player = BattleWrenchGameTests.attacker(helper);
+        var wand = initializedWand(player);
+        var belt = equipBelt(player, wand);
+        equipSpell(player, SpellInit.SYLLAEZE.get());
+        chargeMana(player);
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The stored wand should start channeling");
+        tickCharge(player);
+        long mana = BattleWrenchGameTests.mana(player);
+        helper.assertTrue(player.drop(false), "The unrelated main-hand item should drop normally");
+        tickCharge(player);
+        helper.assertTrue(BattleWrenchGameTests.mana(player) < mana
+                        && ItemStack.matches(wand, StaffBeltItem.storedStaff(belt)),
+                "Dropping another item should leave the stored wand channeling without early wear");
+        StaffBeltHeldCast.cancel(player);
+        helper.succeed();
+    }
+
+    private static void verifySettledDrop(GameTestHelper helper, boolean wholeStack) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        equipBelt(player, ItemStack.EMPTY);
+        var spell = SpellInit.SYLLAEZE.get();
+        equipSpell(player, spell);
+        var wand = initializedWand(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        int progression = ComponentHelper.getProgression(wand);
+        chargeMana(player);
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The drop fixture should start channeling");
+        tickCharge(player);
+        long mana = BattleWrenchGameTests.mana(player);
+        helper.assertTrue(player.drop(wholeStack), "The casting wand should be dropped");
+        var drops = helper.getLevel().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(3),
+                entity -> entity.getItem().is(ItemInit.WAND.get()));
+        helper.assertTrue(drops.size() == 1, "Exactly one wand should be dropped");
+        var dropped = drops.getFirst().getItem();
+        tickCharge(player);
+        helper.assertTrue(dropped.getDamageValue() == 1 && ComponentHelper.getProgression(dropped) == progression + 1
+                        && BattleWrenchGameTests.mana(player) == mana
+                        && player.getData(DataAttachmentInit.SPELL_COOLDOWNS).isCooldown(spell),
+                "The actual dropped wand should carry its settled wear and progression");
+        drops.getFirst().discard();
     }
 
     private static void assertChargeCancelled(GameTestHelper helper, FakePlayer player, ItemStack belt,
@@ -410,7 +588,7 @@ public final class StaffBeltGameTests {
     }
 
     private static void tickCharge(FakePlayer player) {
-        StaffBeltCharge.onPlayerTick(new PlayerTickEvent.Post(player));
+        StaffBeltHeldCast.onPlayerTick(new PlayerTickEvent.Post(player));
     }
 
     private static ItemStack makeWand() {

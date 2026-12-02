@@ -1,7 +1,7 @@
 package jp.aquafactory.magitinkerer.item.staffbelt;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.client.item.staffbelt.StaffBeltChargeEffects;
+import jp.aquafactory.magitinkerer.client.item.staffbelt.StaffBeltHeldCastEffects;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -33,7 +33,7 @@ public final class StaffBeltNetwork {
         });
         registrar.playToServer(CancelRequest.TYPE, CancelRequest.CODEC, (request, context) -> {
             if (context.player() instanceof ServerPlayer player) {
-                StaffBeltCharge.cancel(player);
+                StaffBeltHeldCast.cancel(player);
             }
         });
         registrar.playToClient(CastEffect.TYPE, CastEffect.CODEC, (effect, context) -> {
@@ -46,29 +46,29 @@ public final class StaffBeltNetwork {
                 });
             }
         });
-        registrar.playToClient(ChargeEffect.TYPE, ChargeEffect.CODEC, (effect, context) -> {
+        registrar.playToClient(HeldCastEffect.TYPE, HeldCastEffect.CODEC, (effect, context) -> {
             var level = context.player().level();
             if (level.isClientSide && level.getEntity(effect.casterId()) instanceof Player caster) {
-                StaffBeltChargeEffects.play(caster, effect.phase(), effect.spell(), effect.staff(),
+                StaffBeltHeldCastEffects.play(caster, effect.phase(), effect.spell(), effect.staff(),
                         effect.hand().orElse(null));
             }
         });
-        registrar.playToClient(ChargeCancelEffect.TYPE, ChargeCancelEffect.CODEC, (effect, context) -> {
+        registrar.playToClient(HeldCastCancelEffect.TYPE, HeldCastCancelEffect.CODEC, (effect, context) -> {
             var level = context.player().level();
             if (level.isClientSide && level.getEntity(effect.casterId()) instanceof Player caster) {
-                StaffBeltChargeEffects.stop(caster);
+                StaffBeltHeldCastEffects.stop(caster);
             }
         });
     }
 
-    static void sendChargeEffect(ServerPlayer player, ChargePhase phase, ISpell spell, ItemStack staff,
+    static void sendHeldCastEffect(ServerPlayer player, HeldCastPhase phase, ISpell spell, ItemStack staff,
                                  @Nullable InteractionHand hand) {
         PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
-                new ChargeEffect(player.getId(), phase, spell, staff.copy(), Optional.ofNullable(hand)));
+                new HeldCastEffect(player.getId(), phase, spell, staff.copy(), Optional.ofNullable(hand)));
     }
 
-    static void sendChargeCancel(ServerPlayer player) {
-        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new ChargeCancelEffect(player.getId()));
+    static void sendHeldCastCancel(ServerPlayer player) {
+        PacketDistributor.sendToPlayersTrackingEntityAndSelf(player, new HeldCastCancelEffect(player.getId()));
     }
 
     public record CastRequest() implements CustomPacketPayload {
@@ -95,41 +95,41 @@ public final class StaffBeltNetwork {
         }
     }
 
-    public enum ChargePhase {
+    public enum HeldCastPhase {
         START,
         FINISH
     }
 
-    private record ChargeEffect(int casterId, ChargePhase phase, ISpell spell, ItemStack staff,
+    private record HeldCastEffect(int casterId, HeldCastPhase phase, ISpell spell, ItemStack staff,
                                 Optional<InteractionHand> hand) implements CustomPacketPayload {
-        private static final Type<ChargeEffect> TYPE =
+        private static final Type<HeldCastEffect> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, "staff_belt_charge_effect"));
-        private static final StreamCodec<RegistryFriendlyByteBuf, ChargePhase> PHASE_CODEC =
-                StreamCodec.of(FriendlyByteBuf::writeEnum, buffer -> buffer.readEnum(ChargePhase.class));
+        private static final StreamCodec<RegistryFriendlyByteBuf, HeldCastPhase> PHASE_CODEC =
+                StreamCodec.of(FriendlyByteBuf::writeEnum, buffer -> buffer.readEnum(HeldCastPhase.class));
         private static final StreamCodec<RegistryFriendlyByteBuf, InteractionHand> HAND_CODEC =
                 StreamCodec.of(FriendlyByteBuf::writeEnum, buffer -> buffer.readEnum(InteractionHand.class));
-        private static final StreamCodec<RegistryFriendlyByteBuf, ChargeEffect> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, ChargeEffect::casterId,
-                PHASE_CODEC, ChargeEffect::phase,
-                ISpell.STREAM_CODEC, ChargeEffect::spell,
-                ItemStack.STREAM_CODEC, ChargeEffect::staff,
-                HAND_CODEC.apply(ByteBufCodecs::optional), ChargeEffect::hand,
-                ChargeEffect::new);
+        private static final StreamCodec<RegistryFriendlyByteBuf, HeldCastEffect> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, HeldCastEffect::casterId,
+                PHASE_CODEC, HeldCastEffect::phase,
+                ISpell.STREAM_CODEC, HeldCastEffect::spell,
+                ItemStack.STREAM_CODEC, HeldCastEffect::staff,
+                HAND_CODEC.apply(ByteBufCodecs::optional), HeldCastEffect::hand,
+                HeldCastEffect::new);
 
         @Override
-        public @NotNull Type<ChargeEffect> type() {
+        public @NotNull Type<HeldCastEffect> type() {
             return TYPE;
         }
     }
 
-    private record ChargeCancelEffect(int casterId) implements CustomPacketPayload {
-        private static final Type<ChargeCancelEffect> TYPE =
+    private record HeldCastCancelEffect(int casterId) implements CustomPacketPayload {
+        private static final Type<HeldCastCancelEffect> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, "staff_belt_charge_cancel_effect"));
-        private static final StreamCodec<RegistryFriendlyByteBuf, ChargeCancelEffect> CODEC = StreamCodec.composite(
-                ByteBufCodecs.VAR_INT, ChargeCancelEffect::casterId, ChargeCancelEffect::new);
+        private static final StreamCodec<RegistryFriendlyByteBuf, HeldCastCancelEffect> CODEC = StreamCodec.composite(
+                ByteBufCodecs.VAR_INT, HeldCastCancelEffect::casterId, HeldCastCancelEffect::new);
 
         @Override
-        public @NotNull Type<ChargeCancelEffect> type() {
+        public @NotNull Type<HeldCastCancelEffect> type() {
             return TYPE;
         }
     }

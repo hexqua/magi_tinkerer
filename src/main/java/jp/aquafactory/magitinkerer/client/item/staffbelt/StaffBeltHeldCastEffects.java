@@ -6,7 +6,7 @@ import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import jp.aquafactory.magitinkerer.MagiTinkerer;
-import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltNetwork.ChargePhase;
+import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltNetwork.HeldCastPhase;
 import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltPerformance;
 import jp.aquafactory.magitinkerer.mixin.staffbelt.SpellEffectsAccessor;
 import net.minecraft.client.Minecraft;
@@ -33,13 +33,13 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 @EventBusSubscriber(modid = MagiTinkerer.MOD_ID, value = Dist.CLIENT)
-public final class StaffBeltChargeEffects {
+public final class StaffBeltHeldCastEffects {
     private static final Map<Player, Playback> PLAYING = new WeakHashMap<>();
 
-    private StaffBeltChargeEffects() {
+    private StaffBeltHeldCastEffects() {
     }
 
-    public static void play(Player player, ChargePhase phase, ISpell effect, ItemStack staff,
+    public static void play(Player player, HeldCastPhase phase, ISpell effect, ItemStack staff,
                             @Nullable InteractionHand hand) {
         if (!(effect instanceof Spell spell) || !(player instanceof AbstractClientPlayer)) {
             return;
@@ -47,7 +47,7 @@ public final class StaffBeltChargeEffects {
         stop(player);
         UsedHandData.setUsedHand(player, (hand == InteractionHand.OFF_HAND) ^ (player.getMainArm() == HumanoidArm.LEFT));
         var visuals = (SpellEffectsAccessor) spell;
-        if (phase == ChargePhase.START) {
+        if (phase == HeldCastPhase.START) {
             var playback = new Playback(spell, staff, hand);
             PLAYING.put(player, playback);
             spell.getConfig().castAnim().ifPresent(id -> animate(player, id, playback));
@@ -72,17 +72,26 @@ public final class StaffBeltChargeEffects {
                 continue;
             }
             Playback playback = PLAYING.get(player);
-            var charge = player.getData(DataAttachmentInit.SPELL_CHARGE);
-            if (playback == null || charge.spell().orElse(null) != playback.spell || charge.charge().remaining() <= 0) {
+            if (playback == null) {
                 continue;
             }
-            int ticks = charge.charge().progress();
+            boolean continuous = playback.spell.getConfig().continuous();
+            int ticks;
+            if (continuous) {
+                ticks = playback.lastTick + 1;
+            } else {
+                var charge = player.getData(DataAttachmentInit.SPELL_CHARGE);
+                if (charge.spell().orElse(null) != playback.spell || charge.charge().remaining() <= 0) {
+                    continue;
+                }
+                ticks = charge.charge().progress();
+            }
             if (ticks > playback.lastTick) {
                 playback.lastTick = ticks;
                 playback.spell.getConfig().tickAnim().ifPresent(id -> animate(player, id, playback));
                 withStaff(player, playback.staff, playback.hand, () -> {
-                    ((SpellEffectsAccessor) playback.spell).magitinkerer$tickVfx(player.level(), player, ticks, true);
-                    playback.spell.tickSpell(player.level(), player, playback.staff, playback.hand, ticks, true);
+                    ((SpellEffectsAccessor) playback.spell).magitinkerer$tickVfx(player.level(), player, ticks, !continuous);
+                    playback.spell.tickSpell(player.level(), player, playback.staff, playback.hand, ticks, !continuous);
                 });
             }
         }
