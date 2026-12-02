@@ -19,7 +19,7 @@ import org.lwjgl.glfw.GLFW;
 
 public final class StaffBeltKeys {
     private static final KeyMapping CAST = new KeyMapping(StaffBeltItem.CAST_KEY, KeyConflictContext.IN_GAME,
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, KeyMapping.CATEGORY_GAMEPLAY);
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.magitinkerer");
     private static HeldInput held;
 
     private StaffBeltKeys() {

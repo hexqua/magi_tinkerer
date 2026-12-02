@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Optional;
 
 public final class StaffBeltItem extends TooltipTextItem {
-    public static final String CAST_KEY = "key.magitinkerer.isolated_staff_cast_belt";
+    public static final String CAST_KEY = "key.magitinkerer.cast_from_belt";
     private static final String DESCRIPTION = "item.magitinkerer.isolated_staff_cast_belt.desc_";
     private static final int DESCRIPTION_COLOR = 0xC0C0C0;
     static final int BROKEN_COLOR = 0xFF8080;
