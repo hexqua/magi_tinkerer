@@ -1,13 +1,18 @@
 package jp.aquafactory.magitinkerer.registry;
 
 import jp.aquafactory.magitinkerer.MagiTinkerer;
+import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltItem;
 import jp.aquafactory.magitinkerer.item.travel.TravelItem;
 import jp.aquafactory.magitinkerer.item.wrench.BattleWrenchItem;
 import jp.aquafactory.magitinkerer.item.wrench.MagiWrenchItem;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.stln.magitech.content.item.tooltip_item.HintTooltipTextManaContainerBlockItem;
@@ -16,6 +21,13 @@ import net.stln.magitech.content.item.tooltip_item.TooltipTextItem;
 
 public final class ItemRegistry {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(MagiTinkerer.MOD_ID);
+    private static final DeferredRegister<DataComponentType<?>> COMPONENTS =
+            DeferredRegister.create(Registries.DATA_COMPONENT_TYPE, MagiTinkerer.MOD_ID);
+
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ItemContainerContents>> STORED_STAFF =
+            COMPONENTS.register("stored_staff", () -> DataComponentType.<ItemContainerContents>builder()
+                    .persistent(ItemContainerContents.CODEC)
+                    .networkSynchronized(ItemContainerContents.STREAM_CODEC).build());
 
     public static final DeferredItem<BlockItem> MANEUVERING_COATED_GLASS = glassItem(BlockRegistry.MANEUVERING_COATED_GLASS);
     public static final DeferredItem<BlockItem> MANEUVERING_COATED_GLASS_PANE =
@@ -38,11 +50,14 @@ public final class ItemRegistry {
     public static final DeferredItem<MagiWrenchItem> WRENCH = ITEMS.registerItem("magi_wrench", MagiWrenchItem::new);
     public static final DeferredItem<BattleWrenchItem> BATTLE_WRENCH =
             ITEMS.registerItem("battle_wrench", BattleWrenchItem::new);
+    public static final DeferredItem<StaffBeltItem> ISOLATED_STAFF_CAST_BELT =
+            ITEMS.registerItem("isolated_staff_cast_belt", properties -> new StaffBeltItem(properties.stacksTo(1)));
 
     private ItemRegistry() {
     }
 
     public static void register(IEventBus bus) {
+        COMPONENTS.register(bus);
         ITEMS.register(bus);
     }
 

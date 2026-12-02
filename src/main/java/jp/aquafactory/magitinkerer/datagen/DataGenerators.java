@@ -14,6 +14,7 @@ import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.recipes.RecipeOutput;
 import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.data.tags.TagsProvider;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.ItemTags;
@@ -148,6 +149,8 @@ public final class DataGenerators {
             tag(ToolMaterialRegistry.SOULSTAINED_STEEL_INGOTS).addOptional(ToolMaterialRegistry.SOULSTAINED_STEEL_INGOT);
             tag(Tags.Items.TOOLS_WRENCH).add(ItemRegistry.WRENCH.getKey(), ItemRegistry.BATTLE_WRENCH.getKey());
             tag(ItemTags.SWORDS).add(ItemRegistry.BATTLE_WRENCH.getKey());
+            tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "belt")))
+                    .add(ItemRegistry.ISOLATED_STAFF_CAST_BELT.getKey());
         }
     }
 }

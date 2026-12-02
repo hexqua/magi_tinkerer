@@ -1,5 +1,8 @@
 {
     "itemGroup.magitinkerer.materials": "Magi Tinkerer",
+    "key.categories.magitinkerer": "Magi Tinkerer",
+    "key.magitinkerer.cast_from_belt": "Cast from Isolated Staff-cast Belt",
+
     "material.magitinkerer.prismarine_crystal": "Prismarine Crystal",
     "material.magitinkerer.soulstained_steel":  "Soulstained Steel",
     "material.magitinkerer.durusium":  "Durusium",
@@ -50,6 +53,7 @@
     "item.magitinkerer.dimension_distortion_mirror": "Pocket Mirror of Dimensional Distortion",
     "item.magitinkerer.magi_wrench": "Magi-Engineer's Wrench",
     "item.magitinkerer.battle_wrench": "Magi-Sapper's Wrench",
+    "item.magitinkerer.isolated_staff_cast_belt": "Isolated Staff-cast Belt",
 
     "item.magitinkerer.common.magic_item.cool_down": "On cooldown: %s",
     "item.magitinkerer.signum_thread.desc_1": "Reproduces the effect of the %s Thread Page when used.",
@@ -66,6 +70,10 @@
     "item.magitinkerer.battle_wrench.desc_2": "Its performance varies with equipment and potion effects.",
     "item.magitinkerer.battle_wrench.desc_3": "Can be used as a tool to operate devices and visualize networks.",
     "item.magitinkerer.battle_wrench.desc_4": "Has the %1$s trait and can be repaired in a %2$s.",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_1": "Works like a bundle and can hold one assembled wand or staff.",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_2": "Press [%s] to cast a spell with the stored wand or staff.",
+    "item.magitinkerer.isolated_staff_cast_belt.desc_3": "A wand or staff held in either hand takes priority over the stored one.",
+    "item.magitinkerer.isolated_staff_cast_belt.item_info": "Stored: %1$s (%2$s/%3$s)",
 
     "tooltip.block.magitinkerer.maneuvering_coated_glass": "What became of them after they lost their purity.",
     "tooltip.block.magitinkerer.maneuvering_coated_glass_pane": "The wall looks paper-thin from here. It is impossibly thick.",
@@ -80,10 +88,15 @@
     "tooltip.item.magitinkerer.dimension_distortion_mirror": "Across space and between dimensions, for the one I love.",
     "tooltip.item.magitinkerer.magi_wrench": "Stay safe out there!",
     "tooltip.item.magitinkerer.battle_wrench": "Technology meant to improve lives becomes a device that mercilessly reaps them.",
+    "tooltip.item.magitinkerer.isolated_staff_cast_belt": "A mage should always be prepared, you know.",
 
     "message.magitinkerer.mana_durum_mender.unsupported": "Cannot mend %s!",
     "message.magitinkerer.signum_thread.denied_dimension": "Cannot be used in this dimension!",
     "message.magitinkerer.spatial_distortion_mirror.different_dimension": "Your respawn point is in another dimension.",
+    "message.magitinkerer.isolated_staff_cast_belt.broken": "The %s in your belt broke!",
+    "message.magitinkerer.isolated_staff_cast_belt.cant_cast_by_broken": "The %s in your belt is broken...",
+    "message.magitinkerer.isolated_staff_cast_belt.cant_cast_by_broken_hand": "%s is broken...",
+    "message.magitinkerer.isolated_staff_cast_belt.not_support_spell": "%s's casting type is unsupported by the belt...",
 
     "subtitles.magitinkerer.wrench_rotate": "Wrench clicks"
 }

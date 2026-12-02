@@ -24,6 +24,7 @@ public final class CreativeTabRegistry {
         addDevices(output);
         addMaterialItems(output);
         addTools(output);
+        addCurios(output);
     }
 
     private static void addNormalBlocks(CreativeModeTab.Output output) {
@@ -47,6 +48,10 @@ public final class CreativeTabRegistry {
         output.accept(ItemRegistry.SIGNUM_THREAD.get());
         output.accept(ItemRegistry.SPATIAL_MIRROR.get());
         output.accept(ItemRegistry.DIMENSIONAL_MIRROR.get());
+    }
+
+    private static void addCurios(CreativeModeTab.Output output) {
+        output.accept(ItemRegistry.ISOLATED_STAFF_CAST_BELT.get());
     }
 
     private CreativeTabRegistry() {

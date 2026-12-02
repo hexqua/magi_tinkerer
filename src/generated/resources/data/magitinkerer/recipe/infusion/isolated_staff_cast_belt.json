@@ -1,0 +1,40 @@
+{
+  "type": "magitech:infusion",
+  "base": {
+    "count": 4,
+    "ingredient": {
+      "item": "magitech:fluxium_ingot"
+    }
+  },
+  "ingredients": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:leather"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "magitech:high_purity_fluorite"
+      }
+    },
+    {
+      "count": 8,
+      "ingredient": {
+        "item": "magitech:magic_crystal"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "magitech:tremor_crystal"
+      }
+    }
+  ],
+  "mana": 500000,
+  "result": {
+    "count": 1,
+    "id": "magitinkerer:isolated_staff_cast_belt"
+  }
+}

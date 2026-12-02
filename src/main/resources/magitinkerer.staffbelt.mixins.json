@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "package": "jp.aquafactory.magitinkerer.mixin.staffbelt",
+  "compatibilityLevel": "JAVA_21",
+  "mixinextras": {
+    "minVersion": "0.5.0-beta.1"
+  },
+  "mixins": [
+    "EntityChargeTickMixin",
+    "MagicPerformanceMixin",
+    "ServerPlayerDropMixin",
+    "SpellEffectsAccessor",
+    "SynthesisedToolItemAccessor"
+  ],
+  "client": [
+    "ManaGaugeOverlayMixin",
+    "RadialSpellMenuOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
