@@ -56,8 +56,8 @@ public final class StaffBeltHeldCast {
         if (beltSlot < 0) {
             return false;
         }
-        var source = new Source(player.serverLevel(), belt, beltSlot, hand, player.getInventory().selected,
-                staff, belt.get(ItemRegistry.STORED_STAFF), threadbound, selected, spell);
+        var source = new Source(player.serverLevel(), belt, beltSlot, hand, staff,
+                belt.get(ItemRegistry.STORED_STAFF), threadbound, selected, spell);
         return withStaff(player, hand, staff, () -> {
             ServerLevel level = source.level;
             if (!spell.canCast(level, player, staff)) {
@@ -292,7 +292,7 @@ public final class StaffBeltHeldCast {
     }
 
     private record Source(ServerLevel level, ItemStack belt, int beltSlot, @Nullable InteractionHand hand,
-                          int hotbarSlot, ItemStack staff, @Nullable ItemContainerContents storedStaff,
+                          ItemStack staff, @Nullable ItemContainerContents storedStaff,
                           ItemStack threadbound, int selected, Spell spell) {
         boolean isValid(ServerPlayer player) {
             if (player.serverLevel() != level || !StaffBeltCast.canUseBelt(player)
@@ -310,16 +310,15 @@ public final class StaffBeltHeldCast {
         }
 
         boolean canSettleStaff(ServerPlayer player) {
-            // 通常の持ち替え・手交換と投棄は、開始時の枠・両手と投棄直前のフックで回収する。
-            // /item replace と /curios replace は権限レベル2が必要。別MODの直接置換も含め、
-            // 元の杖が確認範囲から消えれば、精算漏れは耐久・熟練度の1回分に限る。
+            // 持ち替え・手交換・ブロック選択で移動した杖は同一参照で探す。投棄は直前に精算する。
+            // 置換やコピーで元の杖が確認範囲から消えれば、精算漏れは耐久・熟練度の1回分に限る。
             // 追加の追跡や永続化のコストを避けるため、クールダウンだけを反映する。
             if (staff.isEmpty()) {
                 return false;
             }
             if (hand != null) {
-                return player.getMainHandItem() == staff || player.getOffhandItem() == staff
-                        || player.getInventory().getItem(hotbarSlot) == staff;
+                return player.getOffhandItem() == staff
+                        || player.getInventory().items.stream().anyMatch(stack -> stack == staff);
             }
             var belts = StaffBeltCast.equippedBelts(player);
             return belts != null && beltSlot < belts.getSlots() && belts.getStackInSlot(beltSlot) == belt

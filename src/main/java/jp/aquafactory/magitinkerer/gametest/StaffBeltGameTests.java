@@ -17,6 +17,7 @@ import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -518,12 +519,50 @@ public final class StaffBeltGameTests {
 
         helper.assertTrue(StaffBeltCast.tryCast(player), "The offhand wand should start again");
         tickCharge(player);
+        int progression = ComponentHelper.getProgression(other);
+        long mana = BattleWrenchGameTests.mana(player);
         var replacement = other.copy();
-        player.setItemInHand(InteractionHand.OFF_HAND, replacement);
+        player.setItemInHand(InteractionHand.OFF_HAND, ItemStack.EMPTY);
+        player.getInventory().setItem(Inventory.getSelectionSize(), replacement);
         tickCharge(player);
         helper.assertTrue(other.getDamageValue() == 1 && replacement.getDamageValue() == 1
+                        && ComponentHelper.getProgression(other) == progression
+                        && ComponentHelper.getProgression(replacement) == progression
+                        && BattleWrenchGameTests.mana(player) == mana
                         && player.getData(DataAttachmentInit.SPELL_COOLDOWNS).isCooldown(spell),
-                "A direct replacement should still apply cooldown and leave both stacks untouched");
+                "An equivalent copy in the inventory should leave both stacks untouched and still apply cooldown");
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void continuousSettlesTheWandMovedByPickBlock(GameTestHelper helper) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        equipBelt(player, ItemStack.EMPTY);
+        var spell = SpellInit.SYLLAEZE.get();
+        equipSpell(player, spell);
+        chargeMana(player);
+        var inventory = player.getInventory();
+        for (int slot = 0; slot < Inventory.getSelectionSize(); slot++) {
+            inventory.setItem(slot, new ItemStack(Items.DIRT));
+        }
+        var wand = initializedWand(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, wand);
+        int pickedSlot = Inventory.getSelectionSize();
+        inventory.setItem(pickedSlot, new ItemStack(Items.STONE));
+        int progression = ComponentHelper.getProgression(wand);
+
+        helper.assertTrue(StaffBeltCast.tryCast(player), "The pick-block fixture should start channeling");
+        tickCharge(player);
+        long mana = BattleWrenchGameTests.mana(player);
+        inventory.pickSlot(pickedSlot);
+        helper.assertTrue(inventory.getItem(pickedSlot) == wand && wand.getDamageValue() == 0,
+                "Picking a block should move the original wand out of the hotbar before settlement");
+        tickCharge(player);
+        tickCharge(player);
+        helper.assertTrue(wand.getDamageValue() == 1 && ComponentHelper.getProgression(wand) == progression + 1
+                        && BattleWrenchGameTests.mana(player) == mana
+                        && player.getData(DataAttachmentInit.SPELL_COOLDOWNS).isCooldown(spell),
+                "Ending the cast should settle the relocated wand exactly once");
         helper.succeed();
     }
 
