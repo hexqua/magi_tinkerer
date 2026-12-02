@@ -38,7 +38,7 @@ final class InfusionAltarRecipes {
                         SizedIngredient.of(Items.STICK, 1),
                         List.of(
                                 SizedIngredient.of(ItemRegistry.DURUSIUM_INGOT.get(), 4),
-                                SizedIngredient.of(ItemInit.HOLLOW_CRYSTAL.get(), 8),
+                                SizedIngredient.of(ItemInit.HOLLOW_CRYSTAL.get(), 2),
                                 SizedIngredient.of(ItemInit.HIGH_PURITY_FLUORITE.get(), 2),
                                 SizedIngredient.of(BlockInit.MANA_INSULATING_GLASS.get(), 1)
                         ),
