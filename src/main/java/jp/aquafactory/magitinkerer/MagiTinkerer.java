@@ -30,6 +30,7 @@ public final class MagiTinkerer {
     public static final String MOD_ID = "magitinkerer";
     public static final String BETTER_COMBAT_MOD_ID = "bettercombat";
     public static final String MALUM_MOD_ID = "malum";
+    public static final String FARMERS_DELIGHT_MOD_ID = "farmersdelight";
 
     public MagiTinkerer(IEventBus modBus, Dist dist, ModContainer container) {
         BlockRegistry.register(modBus);
