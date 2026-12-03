@@ -16,7 +16,7 @@ public final class SupportedWeapons {
     public static boolean contains(Item item) {
         return item == ItemInit.LIGHT_SWORD.get() || item == ItemInit.DAGGER.get()
                 || item == ItemInit.HEAVY_SWORD.get() || item == ItemInit.SCYTHE.get()
-                || item == ItemInit.AXE.get();
+                || item == ItemInit.AXE.get() || item == ItemInit.HAMMER.get();
     }
 
     public static boolean contains(ItemStack stack) {
