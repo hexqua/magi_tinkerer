@@ -95,9 +95,10 @@ public final class WeaponCombatGameTests {
     }
 
     @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
-    public static void allFourWeaponsUseMagitechDamageAndConsumeOnce(GameTestHelper helper) {
+    public static void synthesisedWeaponsUseMagitechDamageAndConsumeOnce(GameTestHelper helper) {
         for (ToolTypeLike type : List.of(ToolTypeInit.LIGHT_SWORD, ToolTypeInit.DAGGER,
-                ToolTypeInit.HEAVY_SWORD, ToolTypeInit.SCYTHE)) {
+                ToolTypeInit.HEAVY_SWORD, ToolTypeInit.SCYTHE, ToolTypeInit.AXE, ToolTypeInit.HAMMER)) {
+            boolean hammer = type == ToolTypeInit.HAMMER;
             FakePlayer player = player(helper);
             ItemStack weapon = tool(player, type, MaterialInit.SAMPLE);
             equip(player, weapon, ItemStack.EMPTY);
@@ -105,29 +106,53 @@ public final class WeaponCombatGameTests {
                     "Synthesised weapon has no Better Combat attributes");
             helper.assertTrue(attributes.isTwoHanded() == type.asToolType().heavyTool(),
                     "Incorrect handedness");
-            helper.assertTrue(attributes.attacks().length == 2,
-                    "Parent preset left an unwanted finisher in the combo");
+            helper.assertTrue(attributes.attacks().length == (hammer ? 1 : 2),
+                    "Unexpected combo length for " + weapon);
             for (var attack : attributes.attacks()) {
-                helper.assertTrue(attack.animation().contains("slash_horizontal_")
-                                && attack.damageMultiplier() == 1,
-                        "Default attack is not a horizontal slash with neutral damage");
+                boolean expectedAnimation = hammer ? "bettercombat:two_handed_slam".equals(attack.animation())
+                        : attack.animation().contains("slash_horizontal_");
+                helper.assertTrue(expectedAnimation && attack.damageMultiplier() == 1,
+                        "Unexpected animation or damage multiplier for " + weapon);
+            }
+            if (type == ToolTypeInit.AXE) {
+                var rightSlash = Objects.requireNonNull(attributes.attacks()[0]);
+                var leftSlash = Objects.requireNonNull(attributes.attacks()[1]);
+                helper.assertTrue("bettercombat:one_handed_slash_horizontal_right".equals(rightSlash.animation())
+                                && "bettercombat:one_handed_slash_horizontal_left".equals(leftSlash.animation()),
+                        "Axe combo should use the standard right and left slashes");
+            }
+            if (type == ToolTypeInit.AXE || hammer) {
+                double magitechReach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+                close(helper, PlayerAttackHelper.combineAttackRange(attributes, magitechReach), magitechReach,
+                        "Preset should preserve Magitech reach for " + weapon);
+                close(helper, player.entityInteractionRange(), magitechReach, "Equipped reach for " + weapon);
             }
             Cow target = target(helper, 2.5F, 3);
             AttackHand hand = Objects.requireNonNull(PlayerAttackHelper.getCurrentAttack(player, 0));
             double expected = damage(player) * hand.attack().damageMultiplier();
             // 発動可能だが未充填の状態でも、連携攻撃の威力は減衰させない。
-            ticker(player, (int) Math.ceil(player.getCurrentItemAttackStrengthDelay() * 0.8));
+            double readyStrength = 1 - hand.upswingRate();
+            ticker(player, (int) Math.ceil(player.getCurrentItemAttackStrengthDelay() * readyStrength));
+            float strength = player.getAttackStrengthScale(0);
+            helper.assertTrue(strength >= readyStrength && strength < 1,
+                    "Expected an attack-ready but partially charged weapon: " + weapon + ", strength=" + strength);
             int progression = ComponentHelper.getProgression(weapon);
             var result = CombatServer.attack(player, new AttackRequest(1, 0, 0));
-            helper.assertTrue(result.isPresent(), "First attack was rejected");
+            helper.assertTrue(result.isPresent(), "First attack was rejected: " + weapon);
+            var effects = result.orElseThrow().effects();
             close(helper, 200 - target.getHealth(), expected, "Physical and elemental damage; player="
                     + player.position() + ", target=" + target.position() + ", center="
                     + CombatHelper.getAttackTargetPosition(player, player.entityInteractionRange(), 1, 0)
-                     + ", reach=" + player.entityInteractionRange() + ", hits=" + result.orElseThrow().effects().targets().length);
+                     + ", reach=" + player.entityInteractionRange() + ", hits=" + effects.targets().length);
             helper.assertTrue(weapon.getDamageValue() == 1, "Durability was not consumed once");
             helper.assertTrue(ComponentHelper.getProgression(weapon) == progression + 1,
                     "Progression was not advanced once");
-            helper.assertTrue(result.orElseThrow().effects().targets().length == 1, "Incorrect visual hit targets");
+            helper.assertTrue(effects.targets().length == 1, "Incorrect visual hit targets");
+            if (hammer) {
+                var visual = effects.visual().orElseThrow();
+                helper.assertTrue(visual.rolls().size() == 1 && Math.abs(visual.rolls().getFirst() + 90) <= 10,
+                        "Hammer slam should send one near-vertical trail");
+            }
             helper.assertTrue(AttackContext.current(player) == null, "Attack context leaked");
             target.discard();
         }
@@ -418,13 +443,13 @@ public final class WeaponCombatGameTests {
     @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
     public static void unsupportedToolsKeepTheirOriginalLeftClick(GameTestHelper helper) {
         FakePlayer player = player(helper);
-        ItemStack hammer = tool(player, ToolTypeInit.HAMMER, MaterialInit.SAMPLE);
-        equip(player, hammer, ItemStack.EMPTY);
+        ItemStack pickaxe = tool(player, ToolTypeInit.PICKAXE, MaterialInit.SAMPLE);
+        equip(player, pickaxe, ItemStack.EMPTY);
         Cow target = target(helper, 2.5F, 3);
         ticker(player, 100);
         helper.assertTrue(CombatServer.attack(player, new AttackRequest(1, 0, 0)).isEmpty(),
                 "Unsupported tool entered the custom route");
-        InteractionResult result = ((SynthesisedToolItem) hammer.getItem())
+        InteractionResult result = ((SynthesisedToolItem) pickaxe.getItem())
                 .onLeftClick(player, InteractionHand.MAIN_HAND, player.level());
         helper.assertTrue(result == InteractionResult.SUCCESS && target.getHealth() < 200,
                 "Unsupported tool lost its original attack");
