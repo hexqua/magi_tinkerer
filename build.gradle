@@ -107,6 +107,7 @@ neoForge {
             sourceSet = sourceSets.compat
             gameDirectory = compatGameTestDirectory.asFile
             systemProperty 'magitinkerer.expectMalum', 'true'
+            systemProperty 'magitinkerer.expectFarmersDelight', 'true'
             systemProperty 'neoforge.enabledGameTestNamespaces', gameTestNamespace
         }
 
@@ -161,6 +162,7 @@ dependencies {
     betterCombatRuntimeOnly "maven.modrinth:cloth-config:${cloth_config_modrinth_version_id}"
     compileOnly "maven.modrinth:malum:${malum_modrinth_version_id}"
     compatRuntimeOnly "maven.modrinth:malum:${malum_modrinth_version_id}"
+    compatRuntimeOnly "maven.modrinth:farmers-delight:${farmers_delight_modrinth_version_id}"
 }
 
 apply from: 'scripts/text-encoding.gradle'

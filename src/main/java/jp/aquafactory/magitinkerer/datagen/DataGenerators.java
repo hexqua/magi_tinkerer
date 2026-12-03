@@ -31,6 +31,7 @@ import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 import net.stln.magitech.content.block.BlockInit;
+import net.stln.magitech.content.item.ItemInit;
 import net.stln.magitech.content.recipe.ToolMaterialRecipe;
 import net.stln.magitech.feature.tool.material.ToolMaterial;
 import org.jetbrains.annotations.NotNull;
@@ -151,6 +152,8 @@ public final class DataGenerators {
             tag(ItemTags.SWORDS).add(ItemRegistry.BATTLE_WRENCH.getKey());
             tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath("curios", "belt")))
                     .add(ItemRegistry.ISOLATED_STAFF_CAST_BELT.getKey());
+            tag(ItemTags.create(ResourceLocation.fromNamespaceAndPath(MagiTinkerer.FARMERS_DELIGHT_MOD_ID, "straw_harvesters")))
+                    .add(ItemInit.SCYTHE.getKey());
         }
     }
 }

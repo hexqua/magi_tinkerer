@@ -23,6 +23,9 @@ public final class RuntimeModsGameTests {
         boolean expectMalum = Boolean.getBoolean("magitinkerer.expectMalum");
         helper.assertTrue(mods.isLoaded(MagiTinkerer.MALUM_MOD_ID) == expectMalum,
                 "Expected Malum loaded: " + expectMalum);
+        boolean expectFarmersDelight = Boolean.getBoolean("magitinkerer.expectFarmersDelight");
+        helper.assertTrue(mods.isLoaded(MagiTinkerer.FARMERS_DELIGHT_MOD_ID) == expectFarmersDelight,
+                "Expected Farmer's Delight loaded: " + expectFarmersDelight);
         helper.succeed();
     }
 }
