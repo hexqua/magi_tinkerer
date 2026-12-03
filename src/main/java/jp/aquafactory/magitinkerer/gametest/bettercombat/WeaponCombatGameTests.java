@@ -95,9 +95,9 @@ public final class WeaponCombatGameTests {
     }
 
     @GameTest(templateNamespace = MagiTinkerer.MOD_ID, template = "gametest/basic_floor")
-    public static void allFourWeaponsUseMagitechDamageAndConsumeOnce(GameTestHelper helper) {
+    public static void synthesisedWeaponsUseMagitechDamageAndConsumeOnce(GameTestHelper helper) {
         for (ToolTypeLike type : List.of(ToolTypeInit.LIGHT_SWORD, ToolTypeInit.DAGGER,
-                ToolTypeInit.HEAVY_SWORD, ToolTypeInit.SCYTHE)) {
+                ToolTypeInit.HEAVY_SWORD, ToolTypeInit.SCYTHE, ToolTypeInit.AXE)) {
             FakePlayer player = player(helper);
             ItemStack weapon = tool(player, type, MaterialInit.SAMPLE);
             equip(player, weapon, ItemStack.EMPTY);
@@ -112,14 +112,29 @@ public final class WeaponCombatGameTests {
                                 && attack.damageMultiplier() == 1,
                         "Default attack is not a horizontal slash with neutral damage");
             }
+            if (type == ToolTypeInit.AXE) {
+                var rightSlash = Objects.requireNonNull(attributes.attacks()[0]);
+                var leftSlash = Objects.requireNonNull(attributes.attacks()[1]);
+                helper.assertTrue("bettercombat:one_handed_slash_horizontal_right".equals(rightSlash.animation())
+                                && "bettercombat:one_handed_slash_horizontal_left".equals(leftSlash.animation()),
+                        "Axe combo should use the standard right and left slashes");
+                double magitechReach = player.getAttributeValue(Attributes.ENTITY_INTERACTION_RANGE);
+                close(helper, PlayerAttackHelper.combineAttackRange(attributes, magitechReach), magitechReach,
+                        "Axe preset should preserve Magitech reach");
+                close(helper, player.entityInteractionRange(), magitechReach, "Equipped axe reach");
+            }
             Cow target = target(helper, 2.5F, 3);
             AttackHand hand = Objects.requireNonNull(PlayerAttackHelper.getCurrentAttack(player, 0));
             double expected = damage(player) * hand.attack().damageMultiplier();
             // 発動可能だが未充填の状態でも、連携攻撃の威力は減衰させない。
-            ticker(player, (int) Math.ceil(player.getCurrentItemAttackStrengthDelay() * 0.8));
+            double readyStrength = 1 - hand.upswingRate();
+            ticker(player, (int) Math.ceil(player.getCurrentItemAttackStrengthDelay() * readyStrength));
+            float strength = player.getAttackStrengthScale(0);
+            helper.assertTrue(strength >= readyStrength && strength < 1,
+                    "Expected an attack-ready but partially charged weapon: " + weapon + ", strength=" + strength);
             int progression = ComponentHelper.getProgression(weapon);
             var result = CombatServer.attack(player, new AttackRequest(1, 0, 0));
-            helper.assertTrue(result.isPresent(), "First attack was rejected");
+            helper.assertTrue(result.isPresent(), "First attack was rejected: " + weapon);
             close(helper, 200 - target.getHealth(), expected, "Physical and elemental damage; player="
                     + player.position() + ", target=" + target.position() + ", center="
                     + CombatHelper.getAttackTargetPosition(player, player.entityInteractionRange(), 1, 0)
