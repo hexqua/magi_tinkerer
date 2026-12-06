@@ -45,6 +45,11 @@ public final class StaffBeltHeldCast {
         return ACTIVE.containsKey(player);
     }
 
+    static boolean isUsingStoredStaff(ServerPlayer player, ItemStack belt) {
+        Casting cast = ACTIVE.get(player);
+        return cast != null && cast.source().belt == belt && cast.source().hand == null;
+    }
+
     public static boolean ownsCharge(ServerPlayer player) {
         return ACTIVE.get(player) instanceof Charge charge
                 && player.getData(DataAttachmentInit.SPELL_CHARGE) == charge.data;

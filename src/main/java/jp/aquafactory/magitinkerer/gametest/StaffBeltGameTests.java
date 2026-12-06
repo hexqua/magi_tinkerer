@@ -5,6 +5,7 @@ import jp.aquafactory.magitinkerer.MagiTinkerer;
 import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltCast;
 import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltHeldCast;
 import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltItem;
+import jp.aquafactory.magitinkerer.item.staffbelt.StaffBeltTraits;
 import jp.aquafactory.magitinkerer.registry.ItemRegistry;
 import net.minecraft.ChatFormatting;
 import net.minecraft.gametest.framework.GameTest;
@@ -13,6 +14,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SlotAccess;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -49,6 +51,7 @@ import net.stln.magitech.feature.magic.spell.ISpell;
 import net.stln.magitech.feature.magic.spell.SpellInit;
 import net.stln.magitech.feature.magic.spell.property.SpellPropertyInit;
 import net.stln.magitech.feature.tool.material.MaterialInit;
+import net.stln.magitech.feature.tool.material.ToolMaterial;
 import net.stln.magitech.feature.tool.tool_type.ToolTypeInit;
 import net.stln.magitech.helper.ComponentHelper;
 import org.jetbrains.annotations.NotNull;
@@ -64,6 +67,68 @@ import java.util.function.Consumer;
 @PrefixGameTestTemplate(false)
 public final class StaffBeltGameTests {
     private StaffBeltGameTests() {
+    }
+
+    @GameTest(template = "gametest/basic_floor")
+    public static void storedEnderDrawWorksWithABrokenWand(GameTestHelper helper) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        player.setOldPosAndRot();
+        var wand = initializedWand(player, makeWand(MaterialInit.ENDER_METAL.get()));
+        wand.setDamageValue(wand.getMaxDamage() - 1);
+        wand.set(ComponentInit.BROKEN_COMPONENT, true);
+        var belt = equipBelt(player, wand);
+        Vec3 start = player.position().add(0, 0.5, 2);
+        var item = new ItemEntity(player.level(), start.x, start.y, start.z, new ItemStack(Items.STICK));
+        helper.assertTrue(player.level().addFreshEntity(item), "The Ender Draw target must spawn");
+        var tick = new PlayerTickEvent.Post(player);
+
+        StaffBeltTraits.onPlayerTick(tick);
+        helper.assertTrue(item.position().equals(start), "Ender Draw must wait until the player crouches");
+        player.setPose(Pose.CROUCHING);
+        StaffBeltTraits.onPlayerTick(tick);
+        helper.assertTrue(item.position().equals(player.position()) && item.getDeltaMovement().equals(Vec3.ZERO),
+                "The broken stored wand must draw in the item while crouching");
+        helper.assertTrue(ItemStack.matches(wand, StaffBeltItem.storedStaff(belt)),
+                "Ender Draw must preserve the stored wand");
+        item.discard();
+        helper.succeed();
+    }
+
+    @GameTest(template = "gametest/basic_floor", timeoutTicks = 320)
+    public static void storedGrowthRepairsOutsideACharge(GameTestHelper helper) {
+        var player = BattleWrenchGameTests.attacker(helper);
+        var wand = initializedWand(player, makeWand(MaterialInit.MOSS.get()));
+        wand.setDamageValue(5);
+        var belt = equipBelt(player, wand);
+        equipSpell(player, SpellInit.FULGENZA.get());
+        chargeMana(player);
+        var level = player.serverLevel();
+        helper.assertTrue(level.canSeeSky(player.blockPosition()), "The Growth fixture must have open sky");
+        helper.startSequence()
+                .thenWaitUntil(() -> helper.assertTrue(level.getGameTime() % 300 == 0,
+                        "Waiting for the level-one Growth repair tick"))
+                .thenExecute(() -> {
+                    var tick = new PlayerTickEvent.Post(player);
+                    helper.assertTrue(StaffBeltCast.tryCast(player), "The stored wand must begin charging");
+                    var stored = belt.get(ItemRegistry.STORED_STAFF);
+                    StaffBeltTraits.onPlayerTick(tick);
+                    tickCharge(player);
+                    helper.assertTrue(belt.get(ItemRegistry.STORED_STAFF) == stored
+                                    && StaffBeltHeldCast.ownsCharge(player),
+                            "Growth must leave the stored wand and its charge active");
+                    StaffBeltHeldCast.cancel(player);
+
+                    var damaged = StaffBeltItem.storedStaff(belt);
+                    damaged.setDamageValue(damaged.getMaxDamage() - 1);
+                    damaged.set(ComponentInit.BROKEN_COMPONENT, true);
+                    belt.set(ItemRegistry.STORED_STAFF, ItemContainerContents.fromItems(List.of(damaged)));
+                    StaffBeltTraits.onPlayerTick(tick);
+                    var repaired = StaffBeltItem.storedStaff(belt);
+                    helper.assertTrue(repaired.getDamageValue() == damaged.getDamageValue() - 1
+                                    && !ComponentHelper.isBroken(repaired),
+                            "Growth must repair the stored wand and clear its broken flag");
+                })
+                .thenSucceed();
     }
 
     @GameTest(template = "gametest/basic_floor")
@@ -640,12 +705,19 @@ public final class StaffBeltGameTests {
     }
 
     private static ItemStack makeWand() {
+        return makeWand(MaterialInit.IRON.get());
+    }
+
+    private static ItemStack makeWand(ToolMaterial binding) {
         return SynthesisedToolGenerator.generateTool(ToolTypeInit.WAND.get(), MaterialInit.ALCHECRYSITE.get(),
-                MaterialInit.SNOW.get(), MaterialInit.IRON.get(), MaterialInit.IRON.get());
+                MaterialInit.SNOW.get(), MaterialInit.IRON.get(), binding);
     }
 
     private static ItemStack initializedWand(FakePlayer player) {
-        var wand = makeWand();
+        return initializedWand(player, makeWand());
+    }
+
+    private static ItemStack initializedWand(FakePlayer player, ItemStack wand) {
         var item = (WandItem) wand.getItem();
         item.reloadComponent(player, player.level(), wand);
         item.reloadComponent(player, player.level(), wand);
