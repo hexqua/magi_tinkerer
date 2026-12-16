@@ -39,10 +39,10 @@ public final class ToolMaterialRegistry {
     private static final DeferredTrait<Trait> SEA_FRIENDS = TRAITS.register("sea_friends", SeaFriendsTrait::new);
     private static final DeferredTrait<Trait> SOULHUNTER = TRAITS.register("soulhunter", SoulhunterTrait::new);
     private static final DeferredTrait<Trait> HOLLOW = TRAITS.register("hollow",
-            () -> new CoatedGlassTrait("hollow", new Color(0x9BCBD5), ToolPropertyCategory.HANDLING,
+            () -> new CoatedGlassTrait("hollow", new Color(0x9BCBD5), 0.20F, ToolPropertyCategory.HANDLING,
                     ToolPropertyCategory.CONTINUITY, ToolPropertyCategory.RANGE, ToolPropertyCategory.UNIQUE));
     private static final DeferredTrait<Trait> INTENSIFY = TRAITS.register("intensify",
-            () -> new CoatedGlassTrait("intensify", new Color(0xC7AED7), ToolPropertyCategory.ATTACK,
+            () -> new CoatedGlassTrait("intensify", new Color(0xC7AED7), 0.25F, ToolPropertyCategory.ATTACK,
                     ToolPropertyCategory.ELEMENT));
     private static final DeferredTrait<Trait> STEADFAST = TRAITS.register("steadfast", SteadfastTrait::new);
 
