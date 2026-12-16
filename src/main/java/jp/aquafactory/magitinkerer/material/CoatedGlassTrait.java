@@ -22,11 +22,13 @@ import java.util.List;
 public final class CoatedGlassTrait extends Trait {
     private final ResourceLocation id;
     private final Color color;
+    private final float bonusPerLevel;
     private final List<ToolPropertyCategory> boostedCategories;
 
-    public CoatedGlassTrait(String path, Color color, ToolPropertyCategory... boostedCategories) {
+    public CoatedGlassTrait(String path, Color color, float bonusPerLevel, ToolPropertyCategory... boostedCategories) {
         this.id = ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, path);
         this.color = color;
+        this.bonusPerLevel = bonusPerLevel;
         this.boostedCategories = List.of(boostedCategories);
     }
 
@@ -35,7 +37,7 @@ public final class CoatedGlassTrait extends Trait {
                                                      ToolProperties properties) {
         List<ToolPropertyModifier> modifiers = new ArrayList<>();
         for (var category : boostedCategories) {
-            modifiers.add(new RationalToolPropertyModifier(category, 0.30F * traitLevel));
+            modifiers.add(new RationalToolPropertyModifier(category, bonusPerLevel * traitLevel));
         }
         var glassTraits = coatedGlassTraits(stack);
         if (!glassTraits.isEmpty() && glassTraits.getFirst() == this) {

@@ -24,7 +24,7 @@ import java.util.List;
 public final class SteadfastTrait extends Trait {
     private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(MagiTinkerer.MOD_ID, "steadfast");
     private static final double MIN_DURABILITY_RATIO = 1.5;
-    private static final int BONUS_LIMIT_PERCENT = 40;
+    private static final int BONUS_LIMIT_PERCENT = 25;
     private static final double BONUS_CURVE_OFFSET = 0.6;
     private static final List<ToolPropertyCategory> BOOSTED_CATEGORIES = List.of(
             ToolPropertyCategory.ATTACK, ToolPropertyCategory.ELEMENT, ToolPropertyCategory.RANGE,

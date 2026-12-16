@@ -39,10 +39,10 @@ public final class CoatedMaterialGameTests {
                 base.getOrId(ToolPropertyInit.DURABILITY.get()) * 0.6 / 3,
                 "The coated glass penalty should divide the durability left after Fragile and Durance");
         assertClose(helper, applied, ToolPropertyInit.CHARGE_SPEED.get(),
-                base.getOrId(ToolPropertyInit.CHARGE_SPEED.get()) * 1.6,
+                base.getOrId(ToolPropertyInit.CHARGE_SPEED.get()) * 1.5,
                 "Hollow should boost handling at its own level");
         assertClose(helper, applied, ToolPropertyInit.POWER.get(),
-                base.getOrId(ToolPropertyInit.POWER.get()) * 1.6,
+                base.getOrId(ToolPropertyInit.POWER.get()) * 1.55,
                 "Intensify should boost power at its own level");
         helper.succeed();
     }
@@ -71,13 +71,13 @@ public final class CoatedMaterialGameTests {
 
         double excess = expectedDurability / 378.0 - 1.5;
         helper.assertTrue(excess > 0.0, "The fixture should exceed the Steadfast threshold after Hollow");
-        double multiplier = 1.0 + 0.40 * excess / (excess + 0.60);
+        double multiplier = 1.0 + 0.25 * excess / (excess + 0.60);
         for (var property : List.of(ToolPropertyInit.POWER.get(), ToolPropertyInit.DEFENSE.get())) {
             assertClose(helper, applied, property, base.getOrId(property) * multiplier,
                     "Steadfast should scale " + property.getDisplayName().getString() + " from final durability");
         }
         assertClose(helper, applied, ToolPropertyInit.LAUNCH.get(),
-                base.getOrId(ToolPropertyInit.LAUNCH.get()) * (multiplier + 0.30),
+                base.getOrId(ToolPropertyInit.LAUNCH.get()) * (multiplier + 0.20),
                 "Steadfast and Hollow should add their range bonuses");
         double baseManaPower = base.getOrId(ToolPropertyInit.ELEMENTAL_POWER.get()).get(Element.MANA);
         double actualManaPower = applied.getOrId(ToolPropertyInit.ELEMENTAL_POWER.get()).get(Element.MANA);
