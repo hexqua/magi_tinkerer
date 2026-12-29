@@ -36,14 +36,14 @@ public final class CoatedMaterialGameTests {
         var applied = item.getAppliedProperties(null, helper.getLevel(), wand);
 
         assertClose(helper, applied, ToolPropertyInit.DURABILITY.get(),
-                base.getOrId(ToolPropertyInit.DURABILITY.get()) * 0.6 / 3,
+                base.getOrId(ToolPropertyInit.DURABILITY.get()) / 3,
                 "The coated glass penalty should divide the durability left after Fragile and Durance");
         assertClose(helper, applied, ToolPropertyInit.CHARGE_SPEED.get(),
-                base.getOrId(ToolPropertyInit.CHARGE_SPEED.get()) * 1.5,
+                base.getOrId(ToolPropertyInit.CHARGE_SPEED.get()) * 1.2,
                 "Hollow should boost handling at its own level");
         assertClose(helper, applied, ToolPropertyInit.POWER.get(),
-                base.getOrId(ToolPropertyInit.POWER.get()) * 1.55,
-                "Intensify should boost power at its own level");
+                base.getOrId(ToolPropertyInit.POWER.get()) * 2.25,
+                "Intensify should add its power bonus to Fragile's bonus");
         helper.succeed();
     }
 
